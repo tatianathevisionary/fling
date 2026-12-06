@@ -252,7 +252,7 @@ Sources/
 └── FlingKit/    state hub, casting pipeline, browser + process seams
     └── AndroidTVRemote/   dependency-free Android TV Remote v2 client
 Tests/FlingKitTests/       hermetic tests — no TV, browser, or network
-Scripts/                   bundle, installers, binary publishing
+Scripts/                   bundle, installers, binary publishing, docs check
 bin/Fling                  the universal binary the installers serve
 ```
 

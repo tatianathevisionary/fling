@@ -4,14 +4,20 @@ build/
 DerivedData/
 *.xcuserstate
 
-# local-only tooling and notes
-.claude/
+# local-only tooling and notes; the project's Claude Code rules and skills are shared
+.claude/*
+!.claude/rules/
+!.claude/skills/
+.claude/skills/write-swift
+.agents/
+skills-lock.json
 .superpowers/
 .vscode/
 
 # machine-local secrets/config
 *.local
+.mcp.json
+CLAUDE.local.md
 
 # OS droppings
 .DS_Store
-/CLAUDE.md
