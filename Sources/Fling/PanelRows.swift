@@ -232,14 +232,14 @@ struct DeviceFooter: View {
             Circle()
                 .fill(state.selectedDevice == nil ? Color.secondary : Color.green)
                 .frame(width: 6, height: 6)
-            Text(tr(state.selectedDevice?.name ?? "No device found"))
+            Text(state.selectedDevice?.name ?? tr("No device found"))
                 .font(.system(size: 11.5))
                 .lineLimit(1)
             Spacer()
             if state.devices.count > 1 {
                 Menu(tr("Switch")) {
                     ForEach(state.devices) { device in
-                        Button(tr(device.name)) { Task { await state.select(device: device) } }
+                        Button(device.name) { Task { await state.select(device: device) } }
                     }
                 }
                 .menuStyle(.borderlessButton)
@@ -263,7 +263,7 @@ struct SourcePicker: View {
         HStack(spacing: 3) {
             ForEach(options) { browser in
                 let selected = state.activeBrowser == browser
-                Button(tr(browser.displayName)) { Task { await state.select(browser: browser) } }
+                Button(browser.displayName) { Task { await state.select(browser: browser) } }
                     .buttonStyle(.plain)
                     .font(.system(size: 11, weight: selected ? .semibold : .regular))
                     .foregroundStyle(selected ? Color.accentColor : Color.secondary)
