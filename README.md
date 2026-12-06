@@ -25,7 +25,7 @@ power, apps, d-pad, volume, typing, voice search.
 [Troubleshooting](#troubleshooting) · [Update / uninstall](#update--uninstall) ·
 [Compatibility](#compatibility) · [Privacy](#privacy) ·
 [Documentation](#documentation) · [Development](#development) ·
-[License](#license)
+[Contributors](#contributors) · [License](#license)
 
 ## Install
 
@@ -209,6 +209,20 @@ swift build && swift test    # 299 tests
 `FLING_PREVIEW=hero` renders the screenshot above. The deeper story —
 architecture, the protocol implementation, the hardware-in-the-loop test
 driver — lives in [docs/](docs/).
+
+## Contributors
+
+**Founders**
+
+- Damion Rashford ([damionrashford](https://github.com/damionrashford))
+- Tatiana Pustovetova ([tatianathevisionary](https://github.com/tatianathevisionary))
+
+**Contributors**
+
+- Vadim ([orfixe](https://github.com/orfixe))
+
+Thank you to everyone who has contributed. Want to help? Open an issue or a
+pull request — see [License](#license) for the contribution terms.
 
 ## License
 
