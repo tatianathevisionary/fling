@@ -24,7 +24,8 @@ power, apps, d-pad, volume, typing, voice search.
 [Casting](#casting) · [Controlling the TV](#controlling-the-tv) ·
 [Troubleshooting](#troubleshooting) · [Update / uninstall](#update--uninstall) ·
 [Compatibility](#compatibility) · [Privacy](#privacy) ·
-[Documentation](#documentation) · [Development](#development)
+[Documentation](#documentation) · [Development](#development) ·
+[License](#license)
 
 ## Install
 
@@ -208,3 +209,17 @@ swift build && swift test    # 299 tests
 `FLING_PREVIEW=hero` renders the screenshot above. The deeper story —
 architecture, the protocol implementation, the hardware-in-the-loop test
 driver — lives in [docs/](docs/).
+
+## License
+
+Copyright © 2026 Damion Rashford and Tatiana. All rights reserved.
+
+Fling is **not open source**. You're welcome to read the code and to install
+and use the official app on your own Mac. Copying, modifying, redistributing,
+porting, or using any part of Fling in another project needs our written
+permission first — [open an issue](https://github.com/tatianathevisionary/fling/issues)
+to ask. The name "Fling" and its logo are not licensed for other products.
+See [LICENSE](LICENSE) for the full terms.
+
+Versions published before this change were released under the Boost Software
+License 1.0, and copies obtained then keep those terms.

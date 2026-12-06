@@ -6,5 +6,6 @@
   "type": "module",
   "engines": { "node": ">=18" },
   "os": ["darwin"],
-  "repository": "github:damionrashford/fling"
+  "repository": "github:damionrashford/fling",
+  "license": "SEE LICENSE IN LICENSE"
 }

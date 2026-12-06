@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- License: Fling is now proprietary (all rights reserved). Viewing the
+  code and personal use of the official app are allowed; any other use
+  needs written permission. Earlier versions remain under the Boost
+  Software License 1.0.
+
 ### Fixed
 
 - TV remote: when the TV no longer trusts this Mac's certificate (TLS
