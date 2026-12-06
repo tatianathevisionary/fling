@@ -9,10 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- License: Fling is now proprietary (all rights reserved). Viewing the
-  code and personal use of the official app are allowed; any other use
-  needs written permission. Earlier versions remain under the Boost
-  Software License 1.0.
+- License: Fling now uses its own license instead of the Boost Software
+  License 1.0. Anyone may view, build, run, fork, and contribute; distributing
+  copies, modified versions, or ports, commercial use, and use of the Fling
+  name need written permission from the founders. Earlier versions remain
+  under the Boost Software License 1.0.
 
 ### Fixed
 

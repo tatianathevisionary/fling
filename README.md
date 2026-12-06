@@ -212,14 +212,17 @@ driver — lives in [docs/](docs/).
 
 ## License
 
-Copyright © 2026 Damion Rashford and Tatiana. All rights reserved.
+Copyright © 2026 Damion Rashford and Tatiana. All rights reserved except as
+granted in [LICENSE](LICENSE).
 
-Fling is **not open source**. You're welcome to read the code and to install
-and use the official app on your own Mac. Copying, modifying, redistributing,
-porting, or using any part of Fling in another project needs our written
-permission first — [open an issue](https://github.com/tatianathevisionary/fling/issues)
-to ask. The name "Fling" and its logo are not licensed for other products.
-See [LICENSE](LICENSE) for the full terms.
+**Contributions are open to everyone.** You can read the code, build and run
+it for yourself, fork it, and open pull requests.
+
+**Distributing needs our permission.** Publishing or sharing copies,
+releasing modified versions or ports, putting Fling inside another product,
+commercial use, or using the "Fling" name or logo all need written
+permission from the founders first —
+[open an issue](https://github.com/tatianathevisionary/fling/issues) to ask.
 
 Versions published before this change were released under the Boost Software
 License 1.0, and copies obtained then keep those terms.

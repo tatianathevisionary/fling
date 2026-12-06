@@ -1,45 +1,53 @@
-Fling — Proprietary License
+Fling License
 
-Copyright (c) 2026 Damion Rashford and Tatiana (tatianathevisionary).
-All rights reserved.
+Copyright (c) 2026 Damion Rashford and Tatiana (tatianathevisionary)
+(the "Founders"). All rights reserved except as granted below.
 
-This repository, including its source code, documentation, designs, images,
-and other materials (the "Work"), is the property of the copyright holders
-named above. The Work is published so that people can see it. It is NOT
-open source.
+This license covers this repository, including its source code,
+documentation, designs, images, and other materials (the "Work").
+Fling welcomes contributions from anyone. Taking the Work and distributing
+it requires the Founders' written permission.
 
-1. What you may do without asking
+1. What anyone may do
 
-   a. View and read the Work on GitHub.
-   b. Download and run the official Fling app, as released by the copyright
-      holders, on your own Mac for your own personal, non-commercial use.
+   a. View, read, and study the Work.
+   b. Download, build, and run the Work, or the official Fling app, for
+      personal use.
+   c. Fork the repository and modify the Work in order to contribute
+      changes back to it, for example by opening a pull request.
 
-2. What requires written permission
+2. What requires written permission from the Founders
 
-   Except as allowed in section 1, you may not, without prior written
-   permission from the copyright holders:
+   You may not do the following without prior written permission from the
+   Founders:
 
-   a. copy, reproduce, or redistribute the Work, in whole or in part;
-   b. modify the Work or create derivative works based on it, including
-      ports to other platforms;
-   c. use the Work, or any part of it, in another project, product, or
-      service, whether commercial or not;
-   d. sell, sublicense, rent, or otherwise make the Work available to others;
-   e. use the names "Fling" or the Fling logo for any product or service.
+   a. distribute, publish, or share copies of the Work, in whole or in part,
+      in source or compiled form, outside this repository and its forks
+      made for contributing;
+   b. distribute or publish modified versions or derivative works,
+      including ports to other platforms;
+   c. include the Work, or any part of it, in another project, product, or
+      service that is distributed or offered to others;
+   d. use the Work for commercial purposes, or sell, sublicense, or rent it;
+   e. use the name "Fling" or the Fling logo for any product or service.
 
 3. How to ask
 
-   To request permission, open an issue at
-   https://github.com/tatianathevisionary/fling/issues describing what you
-   would like to do. Permission is granted only in writing by the copyright
-   holders and only for the use described.
+   Open an issue at https://github.com/tatianathevisionary/fling/issues
+   describing what you would like to do. Permission is given only in writing
+   by the Founders, and only for the use described.
 
 4. Contributions
 
-   By submitting a contribution (for example a pull request) to this
-   repository, you agree that the copyright holders may use, modify,
-   relicense, and distribute your contribution as part of the Work under any
-   terms, and you confirm that you have the right to grant this.
+   Contributions are welcome. By submitting a contribution (for example a
+   pull request) to this repository, you:
+
+   a. grant the Founders a perpetual, worldwide, royalty-free, irrevocable
+      license to use, modify, distribute, and relicense your contribution as
+      part of the Work under any terms; and
+   b. confirm that you have the right to grant this license.
+
+   Contributing does not give you permission to distribute the Work.
 
 5. Prior versions
 
@@ -53,6 +61,7 @@ open source.
    THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
    FITNESS FOR A PARTICULAR PURPOSE, TITLE AND NON-INFRINGEMENT. IN NO EVENT
-   SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-   LIABILITY, WHETHER IN CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-   IN CONNECTION WITH THE WORK OR THE USE OR OTHER DEALINGS IN THE WORK.
+   SHALL THE FOUNDERS OR CONTRIBUTORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+   OTHER LIABILITY, WHETHER IN CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE WORK OR THE USE OR OTHER DEALINGS IN THE
+   WORK.
