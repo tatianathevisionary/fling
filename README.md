@@ -31,14 +31,14 @@ power, apps, d-pad, volume, typing, voice search.
 Paste in Terminal:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/damionrashford/fling/main/Scripts/get-fling.sh
+curl -fsSLO https://raw.githubusercontent.com/tatianathevisionary/fling/main/Scripts/get-fling.sh
 bash get-fling.sh
 ```
 
 Or, if you have Node or Bun installed, one command:
 
 ```sh
-npx github:damionrashford/fling
+npx github:tatianathevisionary/fling
 ```
 
 Either way it pulls the universal binary straight from this repo, assembles
@@ -58,11 +58,13 @@ update.
    Chrome and Safari. That's how it reads the address of your current tab;
    it never touches page content.
 3. **Wait a moment** — the first network scan takes about ten seconds. Your
-   TV's name appears in the panel footer with a green dot when found.
+   TV's name appears in the panel footer with a green dot when it answers
+   (red: Fling can't reach it right now). Fling remembers the TV you chose
+   across restarts.
 4. **Open a video and hit ⌘⇧C** — the tab is on the TV.
 
 To unlock the TV controls (power, apps, d-pad, voice), do the one-time
-pairing: in the panel's **On the TV** section click **Set Up TV Power…** →
+pairing: in the panel's **On the TV** section click **Pair with TV** →
 the TV shows a 6-character code → type it into the panel → **Pair**.
 
 ## Casting
@@ -80,9 +82,9 @@ controls (active while the panel is open):
 
 | Key | Action |
 |---|---|
-| ⌘⇧C | Cast the current tab (system-wide) |
+| ⌘⇧C | Cast the current tab (system-wide, panel open or not) |
 | Space | Play / pause |
-| ← / → | Back / forward 30 seconds |
+| ⇧← / ⇧→ | Back / forward 30 seconds (plain ← / → too, until the TV is paired) |
 | ⌘. | Stop casting |
 
 **Resume where you left off** — when the page is mid-video, the cast row
@@ -118,13 +120,26 @@ HDMI-CEC.
   right-click = Back), **Numbers** (digits — the Mac's digit keys work too —
   channel ±, Input, Guide, Info, Settings) or **Media** (track, seek,
   stop, subtitles, audio track, colour buttons).
+- **Mac keyboard as the remote** — while the panel is open, the keyboard
+  drives the TV: arrow keys (or W A S D with E = OK and Q = Back), Return =
+  OK, Delete = Back, Home, + / − for volume, Space = OK (play / pause while
+  casting). Hold an arrow to repeat. On the Numbers page the digit keys type
+  digits. ⌘V types the clipboard text on the TV
+  and Esc closes the panel. Keys are left alone while you type in a panel
+  field or hold ⌘ / ⌃ / ⌥, and the ⌨ badge turns the keyboard remote off.
 - **Scroll to navigate** — two-finger scroll (or mouse wheel) anywhere over
   the open panel moves through the TV's rows and grids; horizontal scrolling
   moves sideways. Flick momentum is ignored so lists don't run away.
-- **Volume** — Vol−, Mute, Vol+ act instantly on the TV (the Cast page's
-  slider controls the cast stream instead).
+- **Volume** — when the TV reports its volume, a slider shows the TV's own
+  level (click the speaker to mute) and Fling steps the TV to where you drag
+  it. Otherwise Vol−, Mute, Vol+ act instantly on the TV. The cast page's
+  slider controls the cast stream instead.
 - **Type on TV** — put the TV's cursor in any text field (search, login),
-  type in the panel, hit return. The text lands on the TV in one shot.
+  click the keyboard button and type. By default the letters appear on the
+  TV as you type and Return runs it (search / OK). Right-click the button to
+  switch to **Send on Return**, which sends the text in one shot.
+- **Language** — English or Russian. It follows macOS; the Language row in
+  the panel or the right-click menu switches it.
 - **Voice search** — click the mic, speak, click again. Your Mac microphone
   streams to the TV's voice search — same as talking into the TV remote.
   macOS asks for microphone access the first time.
@@ -135,7 +150,9 @@ HDMI-CEC.
   icon's right-click menu.
 
 **More than one TV?** The panel footer shows the active device; a **Switch**
-menu appears when several are on the network. Pairing is per-TV.
+menu appears when several are on the network. Pairing is per-TV. When the TV
+in use stops answering and another known TV does, the footer offers a
+one-click switch to it.
 
 ## Troubleshooting
 
@@ -143,8 +160,10 @@ menu appears when several are on the network. Pairing is per-TV.
 |---|---|
 | "No device found" in the footer | Same Wi-Fi network? Some routers isolate wireless clients ("AP isolation") which blocks discovery — check the router setting. The scan also takes ~10 s after the panel opens. |
 | "The TV did not respond" | The TV is in deep standby or unplugged. Click **Turn TV On** first, then retry. |
-| Pairing code rejected | Codes expire quickly. Run **Set Up TV Power…** again and type the fresh code. |
-| Remote worked before, now "Couldn't reach the TV" | A TV factory reset or OS update clears its paired remotes. Re-run **Set Up TV Power…**. |
+| Pairing code rejected | Codes expire quickly. Click **Pair with TV** again and type the fresh code. |
+| "Reconnecting to the TV…" | A TV that just woke up can refuse the first connections; Fling retries for about 12 s. Presses during that wait are dropped, not sent late. |
+| "The TV has forgotten this Mac" | A TV factory reset or OS update clears its paired remotes. Click **Pair with TV** and type the code from the TV. |
+| "The remote isn't answering" | The TV is off or on another network. Turn it on (or click **Turn TV On**) and try again. |
 | Typed text goes nowhere | The TV needs a text field focused on screen first — the protocol commits into the active field only. |
 | Mic button does nothing | System Settings → Privacy & Security → Microphone → enable Fling. |
 | Panel says "Fling needs catt" | The Cast engine is missing — rerun the install one-liner, or use the panel's **Copy install command**. |

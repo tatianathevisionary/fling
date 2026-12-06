@@ -56,7 +56,12 @@ After the handshake: `RemoteKeyInject` (any Android keycode, `ATVKeyCode`),
 `RemoteImeBatchEdit` (whole-string text commit into the focused field),
 `RemoteVoice{Begin,Payload,End}` (mic streaming), plus ping/pong keepalives
 answered automatically. `RemoteImeKeyInject` carries the foreground app's
-package, surfaced as the `.appChanged` event.
+package, surfaced as the `.appChanged` event. `RemoteSetVolumeLevel`
+(field 50) is pushed on connect and on every change with the TV's own
+`volume_level`, `volume_max` and `volume_muted`, surfaced as
+`.volumeChanged`. The protocol has no "set level" message, so the panel's
+slider walks the TV there with VOLUME_UP / VOLUME_DOWN, one press per answer
+from the TV (`TVVolumeWalk`).
 
 ### Feature negotiation and the voice fallback
 
@@ -87,6 +92,16 @@ injects silence.
 - **Exactly one `.disconnected`** reaches subscribers per lost session.
 - **Deadlines are real**: every await is bounded (`withATVDeadline` cancels
   the transport on expiry and reports `connectionTimeout` deterministically).
+- **A refused handshake isn't a verdict at once**: a TV that has just woken
+  up can abort the first TLS handshakes, which looks exactly like a TV that
+  forgot the certificate. For a paired TV, `AndroidTVRemote` retries after
+  2, 4 and 6 s; only then does it drop the pairing mark (the panel shows
+  **Pair with TV**). No second round for a TV that refused in the last
+  minute. While a retry waits, new commands throw `reconnecting`, and the
+  command that waited throws `commandDropped` — presses are dropped, never
+  delivered seconds late. Choosing another TV or starting a pairing stops
+  the wait (`superseded`). A dropped mark gets one later attempt; if the TV
+  accepts the certificate after all, the mark is restored.
 
 ## Diagnostics
 

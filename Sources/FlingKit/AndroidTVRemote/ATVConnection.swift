@@ -144,6 +144,19 @@ final class ATVFramedConnection: @unchecked Sendable {
         }
     }
 
+    /// Failures on a send or receive after `.ready`. Under TLS 1.3 the client
+    /// finishes its side of the handshake before the server has checked the
+    /// client certificate, so `.ready` fires first and the TV's rejection (a
+    /// bad_certificate alert, -9825) only arrives on the first read or write.
+    /// A TLS error here is therefore the same "the TV no longer trusts this
+    /// certificate" as one during `start()`; anything else (including a reset
+    /// mid-session) stays `connectionFailed`.
+    static func transferFailure(_ error: NWError) -> ATVError {
+        let text = String(describing: error)
+        if case .tls = error { return .tlsHandshakeFailed(text) }
+        return .connectionFailed(text)
+    }
+
     private func resumeStart(_ result: Result<Void, Error>) {
         lock.lock()
         let continuation = startContinuation
@@ -158,7 +171,7 @@ final class ATVFramedConnection: @unchecked Sendable {
                             completion: .contentProcessed { [endpoint] error in
                 if let error {
                     ATVLog.shared.log("conn", "\(endpoint) send failed: \(error)")
-                    continuation.resume(throwing: ATVError.connectionFailed(String(describing: error)))
+                    continuation.resume(throwing: Self.transferFailure(error))
                 } else {
                     continuation.resume()
                 }
@@ -193,7 +206,7 @@ final class ATVFramedConnection: @unchecked Sendable {
             connection.receive(minimumIncompleteLength: 1, maximumLength: 65536) { [endpoint] data, _, isComplete, error in
                 if let error {
                     ATVLog.shared.log("conn", "\(endpoint) receive failed: \(error)")
-                    continuation.resume(throwing: ATVError.connectionFailed(String(describing: error)))
+                    continuation.resume(throwing: Self.transferFailure(error))
                 } else if let data, !data.isEmpty {
                     continuation.resume(returning: [UInt8](data))
                 } else if isComplete {

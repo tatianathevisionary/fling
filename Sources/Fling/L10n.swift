@@ -1,44 +1,57 @@
 import AppKit
+import Combine
+import SwiftUI
 
-/// Russian / English, the same way as the Windows / Linux builds.
+/// Russian / English.
 ///
-/// The code stays English: every user-visible string (Text, Button, Menu,
+/// The code stays English: every user-visible literal (Text, Button, Menu,
 /// TextField, .help, menu items) goes through `tr()`, which swaps it for the
-/// Russian phrase when the app runs in Russian. Strings with nothing in the table pass through unchanged.
+/// Russian phrase when the app runs in Russian. Strings with nothing in the
+/// table pass through unchanged. Data (tab titles, hosts, device names) is
+/// never passed to `tr()`: a page titled "Pause" must stay "Pause".
 ///
 /// Language: follows macOS by default; the "Language" row in the panel and the
-/// right-click menu switches it and relaunches Fling (stored in UserDefaults).
-enum Lang {
+/// right-click menu switches it (stored in UserDefaults) and the panel redraws
+/// through `LanguageRoot`, without a relaunch.
+/// Read and switched from the UI only, on the main thread.
+final class Lang: ObservableObject {
+    static let shared = Lang()
     private static let key = "lang"   // "ru" | "en"; absent = follow the system
 
-    static let current: String = {
-        if let saved = UserDefaults.standard.string(forKey: key), ["ru", "en"].contains(saved) {
-            return saved
+    @Published private(set) var current: String
+
+    private init() {
+        if let saved = UserDefaults.standard.string(forKey: Self.key), ["ru", "en"].contains(saved) {
+            current = saved
+        } else {
+            current = (Locale.preferredLanguages.first ?? "en").lowercased().hasPrefix("ru") ? "ru" : "en"
         }
-        return (Locale.preferredLanguages.first ?? "en").lowercased().hasPrefix("ru") ? "ru" : "en"
-    }()
+    }
 
-    static var isRussian: Bool { current == "ru" }
+    static var isRussian: Bool { shared.current == "ru" }
 
-    /// Row title, like the Windows flag's tooltip: current → other.
+    /// Row title: current → other.
     static var switchTitle: String {
         isRussian ? "🇷🇺  Язык: Русский → English" : "🇬🇧  Language: English → Русский"
     }
 
     static func toggle() {
-        UserDefaults.standard.set(isRussian ? "en" : "ru", forKey: key)
-        UserDefaults.standard.synchronize()
-        // relaunch once this instance has quit
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/bin/sh")
-        p.arguments = ["-c", "sleep 0.7; /usr/bin/open -n \"$0\"", Bundle.main.bundlePath]
-        try? p.run()
-        NSApp.terminate(nil)
+        let next = isRussian ? "en" : "ru"
+        UserDefaults.standard.set(next, forKey: key)
+        shared.current = next
     }
 }
 
+/// Rebuilds its content when the language changes, so every `tr()` runs again.
+struct LanguageRoot<Content: View>: View {
+    @ObservedObject private var lang = Lang.shared
+    let content: Content
+
+    var body: some View { content.id(lang.current) }
+}
+
 /// Pairing code: the keys under A–F on a Russian layout give ф и с в у а —
-/// map them back, keep hex only, at most 6 (same as the Windows build).
+/// map them back, keep hex only, at most 6.
 func pinClean(_ s: String) -> String {
     let ru: [Character: Character] = ["ф": "A", "и": "B", "с": "C", "в": "D", "у": "E", "а": "F"]
     let mapped = s.lowercased().map { ru[$0] ?? Character($0.uppercased()) }
@@ -93,6 +106,10 @@ private enum RU {
         "Pair": "Связать",
         "Cancel": "Отмена",
         "No device found": "ТВ не найден",
+        "Online": "В сети",
+        "Offline": "Не в сети",
+        "Offline — Fling can't reach this TV": "Не в сети — Fling не достаёт до этого ТВ",
+        "Checking…": "Проверяю связь…",
         "Switch": "Сменить",
         // remote
         "Contacting TV…": "Связываюсь с ТВ…",
@@ -106,7 +123,7 @@ private enum RU {
         "Pair once with the TV to unlock apps, the d-pad, and typing.":
             "Один раз свяжите Fling с ТВ — откроются приложения, стрелки и ввод текста.",
         "Turn TV On": "Включить ТВ",
-        "Set Up TV Power…": "Настроить питание ТВ…",
+        "Pair with TV": "Связать с ТВ",
         "ON THE TV": "НА ТВ",
         "TV is off": "ТВ выключен",
         "Turn TV off": "Выключить ТВ",
@@ -209,20 +226,34 @@ private enum RU {
             "Многие ТВ открывают только приложения со своей ссылкой (YouTube, Netflix…), а по имени пакета — нет.",
         // errors (FlingKit)
         "Clipboard is empty": "Буфер обмена пуст",
+        "There's no link on the clipboard.": "В буфере обмена нет ссылки.",
         "No device selected": "Устройство не выбрано",
         "catt is not installed": "catt не установлен",
         "That code doesn't match — read it off the TV again.": "Код не совпадает — посмотрите на экран ТВ ещё раз.",
         "The TV rejected the pairing code. Start over.": "ТВ отклонил код. Начните заново.",
-        "The TV no longer trusts this Mac — run TV power setup again.":
-            "ТВ больше не доверяет этому Mac — настройте питание ТВ заново.",
-        "The TV closed the connection during the handshake.": "ТВ разорвал соединение при подключении.",
-        "The TV didn't answer.": "ТВ не ответил.",
-        "Run TV power setup first.": "Сначала настройте питание ТВ.",
         "This TV session declined voice — use typed search instead.":
             "ТВ не принял голос — наберите запрос текстом.",
         "The TV didn't open voice search.": "ТВ не открыл голосовой поиск.",
         "The TV did not respond. Make sure it is awake, then try again.":
             "ТВ не отвечает. Убедитесь, что он включён, и попробуйте снова.",
+        "catt did not finish in time and was stopped. Try again.":
+            "catt не успел ответить и был остановлен. Попробуйте снова.",
+        // TV connection (FlingKit TVConnectionText)
+        "No TV found yet — check that the TV is on and on the same Wi-Fi as this Mac.":
+            "Телевизор пока не найден — проверьте, что он включён и в той же сети Wi-Fi, что и этот Mac.",
+        "The TV has forgotten this Mac — it happens after a TV reset or update. Click “Pair with TV” and type the code from the TV screen.":
+            "Телевизор забыл этот Mac — так бывает после сброса или обновления ТВ. Нажмите «Связать с ТВ» и введите код с экрана телевизора.",
+        "The remote isn't paired with the TV. Click “Pair with TV” and type the code from the TV screen.":
+            "Пульт не связан с телевизором. Нажмите «Связать с ТВ» и введите код с экрана ТВ.",
+        "The remote isn't answering: the TV is off or on another network. Try again when the TV is on.":
+            "Пульт не отвечает: телевизор выключен или в другой сети. Попробуйте ещё раз, когда ТВ включится.",
+        "The connection to the TV remote dropped. Press again to reconnect.":
+            "Связь с пультом ТВ прервалась. Нажмите ещё раз — Fling подключится заново.",
+        "The TV didn't answer in time. Try again.": "Телевизор не ответил вовремя. Попробуйте ещё раз.",
+        "Reconnecting to the TV…": "Подключаюсь к ТВ заново…",
+        "Fling couldn't prepare this Mac's remote key. Try “Pair with TV” again.":
+            "Fling не смог подготовить ключ пульта на этом Mac. Нажмите «Связать с ТВ» ещё раз.",
+        "The TV remote didn't work this time. Try again.": "Пульт ТВ сейчас не сработал. Попробуйте ещё раз.",
     ]
 
     static let patterns: [(NSRegularExpression, String)] = [
@@ -231,8 +262,8 @@ private enum RU {
         (#"^Volume — (\d+)%$"#, "Громкость — $1%"),
         (#"^Now: (.+)$"#, "Сейчас: $1"),
         (#"^Resume on TV at (.+)$"#, "Возобновить на ТВ с $1"),
-        (#"^Couldn't reach the TV \((.*)\)\.$"#, "Не удалось связаться с ТВ ($1)."),
-        (#"^Certificate problem \((.*)\)\.$"#, "Проблема с сертификатом ($1)."),
+        (#"^catt failed \(exit (-?\d+)\)$"#, "Ошибка catt (код $1)"),
+        (#"^“(.+)” is offline — switch to “(.+)”$"#, "«$1» не в сети — переключиться на «$2»"),
         (#"^Turn on (.+) ▸ Develop ▸ Allow JavaScript from Apple Events to resume videos where you left off\.$"#,
          "Включите в $1 ▸ Разработка ▸ «Разрешить JavaScript из событий Apple», чтобы видео продолжалось с того же места."),
         (#"^macOS asks separately for each app\. Fling needs (.+) so it can read the address of your frontmost tab\.$"#,

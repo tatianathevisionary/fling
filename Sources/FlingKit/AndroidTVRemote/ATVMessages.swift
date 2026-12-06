@@ -354,7 +354,9 @@ enum ATVRemoteMessage {
             msg.voiceBeginSessionId = voice.varint(1) ?? 0
         }
         if let vol = try reader.message(Field.remoteSetVolumeLevel) {
-            msg.volume = (Int(vol.varint(7) ?? 0), Int(vol.varint(6) ?? 0), (vol.varint(8) ?? 0) != 0)
+            // Clamping: a varint above Int.max from the network must not trap.
+            msg.volume = (Int(clamping: vol.varint(7) ?? 0), Int(clamping: vol.varint(6) ?? 0),
+                          (vol.varint(8) ?? 0) != 0)
         }
         msg.hasError = reader.has(Field.remoteError)
         return msg

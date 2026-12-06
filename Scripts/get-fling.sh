@@ -4,7 +4,7 @@
 # files carry no quarantine attribute, so there is no Gatekeeper dance.
 set -euo pipefail
 
-RAW="https://raw.githubusercontent.com/damionrashford/fling/main"
+RAW="https://raw.githubusercontent.com/tatianathevisionary/fling/main"
 APP="/Applications/Fling.app"
 
 TMP="$(mktemp -d)"

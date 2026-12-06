@@ -38,7 +38,7 @@ struct RemoteView: View {
                 if state.tvPaired { controls } else { setup }
                 if case .failed(let why) = state.tvPairing {
                     Text(tr(why))
-                        .font(.system(size: 11)).foregroundStyle(.orange)
+                        .font(.system(size: 11)).foregroundStyle(.red)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 14).padding(.bottom, 7)
                 }
@@ -131,7 +131,7 @@ struct RemoteView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 14).padding(.top, 10).padding(.bottom, 6)
             MenuRow(title: "Turn TV On", icon: "power") { Task { await state.wakeTV() } }
-            MenuRow(title: "Set Up TV Power…", icon: "dot.radiowaves.left.and.right",
+            MenuRow(title: "Pair with TV", icon: "dot.radiowaves.left.and.right",
                     accented: true) {
                 Task { await state.startTVPairing() }
             }
@@ -335,10 +335,15 @@ struct RemoteView: View {
             try? await Task.sleep(nanoseconds: 120_000_000)
             guard !Task.isCancelled, text != liveSent else { return }
             if text.isEmpty {
-                for _ in 0..<max(1, liveSent.count) { await state.pressTVKey(PortKey.del) }
+                // Stop deleting the moment newer text arrives, or it would erase it.
+                for _ in 0..<max(1, liveSent.count) {
+                    if Task.isCancelled { return }
+                    await state.pressTVKey(PortKey.del)
+                }
             } else {
                 await state.sendTVText(text)
             }
+            guard !Task.isCancelled else { return }
             liveSent = text
         }
     }

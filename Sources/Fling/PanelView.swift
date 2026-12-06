@@ -19,8 +19,10 @@ struct PanelView: View {
                     Separator()
                     RemoteView(state: state)
                     if let error = state.lastError {
+                        // Errors red, "…in progress" notes grey.
                         Text(tr(error))
-                            .font(.system(size: 10.5)).foregroundStyle(.orange)
+                            .font(.system(size: 10.5))
+                            .foregroundStyle(TVConnectionText.isProgressNote(error) ? Color.secondary : Color.red)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.horizontal, 14).padding(.vertical, 4)
                     }
@@ -84,12 +86,12 @@ struct PanelView: View {
             }
 
             VStack(alignment: .leading, spacing: 3) {
-                Text(tr(state.tab?.title.nilIfEmpty ?? "No page open"))
+                Text(state.tab?.title.nilIfEmpty ?? tr("No page open"))
                     .font(.system(size: 12.5, weight: .semibold))
                     .lineSpacing(1)
                     .lineLimit(2)
                 HStack(spacing: 4) {
-                    Text(tr(host)).foregroundStyle(.secondary)
+                    Text(host).foregroundStyle(.secondary)
                     Text(tr("·")).foregroundStyle(.secondary)
                     if let reason {
                         Text(tr(reason)).foregroundStyle(.orange)
@@ -159,18 +161,18 @@ struct PanelView: View {
             artwork
 
             VStack(alignment: .leading, spacing: 3) {
-                Text(tr(state.status.title ?? "Playing"))
+                Text(state.status.title ?? tr("Playing"))
                     .font(.system(size: 12.5, weight: .semibold)).lineLimit(2)
-                Text(tr(host)).font(.system(size: 11)).foregroundStyle(.secondary)
+                Text(host).font(.system(size: 11)).foregroundStyle(.secondary)
             }
             .padding(.horizontal, 14).padding(.top, 10)
 
             VStack(spacing: 5) {
                 SlimProgress(value: state.progress)
                 HStack {
-                    Text(tr(state.elapsedLabel))
+                    Text(state.elapsedLabel)
                     Spacer()
-                    Text(tr(state.remainingLabel))
+                    Text(state.remainingLabel)
                 }
                 .font(.system(size: 10.5).monospacedDigit())
                 .foregroundStyle(.tertiary)
