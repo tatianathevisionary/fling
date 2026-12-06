@@ -29,6 +29,7 @@ final class KeyRemote {
     private var activatedByUs = false
     private weak var popover: NSPopover?
     private var enabledSink: AnyCancellable?
+    private var stateSink: AnyCancellable?
 
     // Virtual key codes (layout-independent, so a Russian layout works the same)
     private enum K {
@@ -36,7 +37,7 @@ final class KeyRemote {
         static let ret: UInt16 = 36, enter: UInt16 = 76, delete: UInt16 = 51, fwdDelete: UInt16 = 117
         static let space: UInt16 = 49, home: UInt16 = 115
         static let equal: UInt16 = 24, minus: UInt16 = 27, padPlus: UInt16 = 69, padMinus: UInt16 = 78
-        static let escape: UInt16 = 53, v: UInt16 = 9
+        static let escape: UInt16 = 53, v: UInt16 = 9, c: UInt16 = 8, period: UInt16 = 47
         // WASD scheme (+ E = OK, Q = Back); key positions, so any layout works
         static let w: UInt16 = 13, a: UInt16 = 0, s: UInt16 = 1, d: UInt16 = 2, q: UInt16 = 12, e: UInt16 = 14
         static let none: UInt16 = 0xFFFF
@@ -79,22 +80,33 @@ final class KeyRemote {
     private static let digits: [UInt16: Int] = [29: 0, 18: 1, 19: 2, 20: 3, 21: 4, 23: 5, 22: 6, 26: 7, 28: 8, 25: 9,
                                                 82: 0, 83: 1, 84: 2, 85: 3, 86: 4, 87: 5, 88: 6, 89: 7, 91: 8, 92: 9]
 
-    init(state: AppState, isTarget: @escaping (NSEvent) -> Bool) {
+    init(state: AppState, popover: NSPopover, isTarget: @escaping (NSEvent) -> Bool) {
         self.state = state
+        self.popover = popover
         self.isTarget = isTarget
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            guard let self, self.isTarget(event), self.handle(event) else { return event }
+            guard let self else { return event }
+            // Any Fling window: while Fling is active the global ⌘⇧C monitor is silent.
+            if self.handleShortcut(event) { return nil }
+            guard self.isTarget(event), self.handle(event) else { return event }
             return nil   // consumed: the TV got it
         }
         let nc = NotificationCenter.default
-        observers.append(nc.addObserver(forName: NSPopover.didShowNotification, object: nil,
-                                        queue: .main) { [weak self] note in
-            MainActor.assumeIsolated { self?.panelShown(note.object as? NSPopover) }
+        // Only this panel's popover: another popover closing must not hand the keyboard back.
+        observers.append(nc.addObserver(forName: NSPopover.didShowNotification, object: popover,
+                                        queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.panelShown() }
         })
-        observers.append(nc.addObserver(forName: NSPopover.didCloseNotification, object: nil,
+        observers.append(nc.addObserver(forName: NSPopover.didCloseNotification, object: popover,
                                         queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.panelClosed() }
         })
+        // A TV chosen or paired while the panel is open makes the keys useful now.
+        stateSink = state.$selectedDevice.map { $0 != nil }.combineLatest(state.$tvPaired)
+            .dropFirst().removeDuplicates { $0 == $1 }
+            .sink { [weak self] _ in
+                DispatchQueue.main.async { self?.panelShown() }
+            }
         // the ⌨ badge turns capture on / off; turning it on takes the keyboard right away
         enabledSink = KeyCapture.shared.$enabled.dropFirst().sink { [weak self] enabled in
             DispatchQueue.main.async {
@@ -132,10 +144,10 @@ final class KeyRemote {
         state.tvPaired || state.panel == .casting || state.selectedDevice != nil
     }
 
-    private func panelShown(_ shown: NSPopover?) {
-        if let shown { popover = shown }
+    private func panelShown() {
         defer { updateCapture() }
-        guard KeyCapture.shared.enabled, !NSApp.isActive, keysDoSomething else { return }
+        guard let popover, popover.isShown,
+              KeyCapture.shared.enabled, !NSApp.isActive, keysDoSomething else { return }
         activatedByUs = true
         Self.takeKeyboard()
     }
@@ -160,19 +172,25 @@ final class KeyRemote {
         if !otherWindows { NSApp.deactivate() }
     }
 
-    private func handle(_ event: NSEvent) -> Bool {
-        if event.window?.firstResponder is NSText { return false }   // typing in a field
+    /// ⌘⇧C and ⌘. by key position, so a Russian layout works too. Handled
+    /// before the text-field check: they mean the same while typing.
+    private func handleShortcut(_ event: NSEvent) -> Bool {
         let mods = event.modifierFlags.intersection([.command, .control, .option, .shift])
-        let character = event.charactersIgnoringModifiers?.lowercased()
-        // Fling is the active app here, so the system-wide shortcuts land in this monitor.
-        if mods == [.command, .shift] && character == "c" {
+        if mods == [.command, .shift] && event.keyCode == K.c {
             if !event.isARepeat { Task { await state.castFrontmostTab() } }
             return true
         }
-        if mods == .command && character == "." {
-            if !event.isARepeat, state.panel == .casting { Task { await state.stopCasting() } }
+        // Only while casting, so ⌘. still means Cancel in a dialog otherwise.
+        if mods == .command && event.keyCode == K.period && state.panel == .casting {
+            if !event.isARepeat { Task { await state.stopCasting() } }
             return true
         }
+        return false
+    }
+
+    private func handle(_ event: NSEvent) -> Bool {
+        if event.window?.firstResponder is NSText { return false }   // typing in a field
+        let mods = event.modifierFlags.intersection([.command, .control, .option, .shift])
         guard KeyCapture.shared.enabled else { return false }
         if mods == .command && event.keyCode == K.v && state.tvPaired {   // ⌘V: clipboard → TV
             if !event.isARepeat, let clip = NSPasteboard.general.string(forType: .string)?

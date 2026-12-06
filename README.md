@@ -12,7 +12,7 @@ power, apps, d-pad, volume, typing, voice search.
 ![Swift 6](https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-000000?logo=apple&logoColor=white)
 ![Universal](https://img.shields.io/badge/binary-universal-4B8BBE)
-![Tests](https://img.shields.io/badge/tests-299%20passing-2EA44F)
+![Tests](https://img.shields.io/badge/tests-hermetic-2EA44F)
 
 <img src=".github/panel.png" width="340" alt="Fling's panel while casting: playback controls, app launcher, d-pad, volume, typing, and voice search in one view">
 
@@ -64,31 +64,38 @@ update.
 4. **Open a video and hit ⌘⇧C** — the tab is on the TV.
 
 To unlock the TV controls (power, apps, d-pad, voice), do the one-time
-pairing: in the panel's **On the TV** section click **Pair with TV** →
+pairing: in the panel's TV area click **Pair with TV** →
 the TV shows a 6-character code → type it into the panel → **Pair**.
 
 ## Casting
 
-Open a video page in Chrome or Safari, then either press **⌘⇧C** (works
-system-wide, even with the panel closed) or click **Cast this tab**.
+Open a video page in Chrome or Safari, then either press **⌘⇧C** or click
+**Cast this tab**. With the panel open ⌘⇧C always works; from other apps it
+needs Fling allowed under System Settings › Privacy & Security ›
+Accessibility, because macOS only passes other apps' keystrokes to apps
+allowed there.
 **Cast clipboard URL** casts a link you've copied instead.
 
-What plays: YouTube, direct media files (mp4, mkv, mp3, …), and most video
-sites. Plain web pages don't — a Chromecast plays media streams, and the
-panel tells you when a page isn't castable.
+What plays: YouTube; direct media files (mp4, m4v, webm, mp3, m4a, aac,
+ogg, wav, flac) and HLS / DASH streams (m3u8, mpd); Vimeo, Twitch,
+Dailymotion, X, Reddit and SoundCloud; and other pages whose video player
+exposes its stream (with the browser toggle under Resume below). Plain web
+pages don't — a Chromecast plays media streams, and the panel tells you when
+a page isn't castable.
 
 While casting, the panel shows artwork, title, and progress, with these
-controls (active while the panel is open):
+controls (while the panel is open; Space and the arrows need the ⌨ badge on):
 
 | Key | Action |
 |---|---|
-| ⌘⇧C | Cast the current tab (system-wide, panel open or not) |
+| ⌘⇧C | Cast the current tab from the start (see above for other apps) |
 | Space | Play / pause |
-| ⇧← / ⇧→ | Back / forward 30 seconds (plain ← / → too, until the TV is paired) |
+| ⇧← / ⇧→ | Back / forward 30 seconds (⇧A / ⇧D with W A S D; plain ← / → too until the TV is paired) |
 | ⌘. | Stop casting |
 
 **Resume where you left off** — when the page is mid-video, the cast row
-becomes "Resume on TV at 12:34" and playback starts there. Fling reads the
+becomes "Resume on TV at 12:34" and playback starts there (⌘⇧C always
+starts from the beginning). Fling reads the
 page's actual player (and its stream, for sites yt-dlp can't crack) through a
 one-time browser toggle: Chrome **View ▸ Developer ▸ Allow JavaScript from
 Apple Events**, Safari **Develop ▸ Allow JavaScript from Apple Events**. The
@@ -99,8 +106,8 @@ so you can cast from a browser that isn't frontmost.
 
 ## Controlling the TV
 
-Everything below lives in the panel's **On the TV** section and needs the
-one-time pairing (see Quick start). Until you pair, the section offers
+Everything below lives in the panel's TV area (**On the TV**) and needs the
+one-time pairing (see Quick start). Until you pair, the area offers
 **Turn TV On** — a wake that works on any Chromecast by nudging the TV over
 HDMI-CEC.
 
@@ -112,21 +119,25 @@ HDMI-CEC.
 - **App launcher** — one click opens YouTube, Netflix, Prime Video, Disney+,
   Spotify, Plex, or Tubi on the TV. The grid is per TV: right-click a chip
   to move, rename or remove it; **+** adds the app open on the TV, another
-  catalog app, or any package. Apps outside the catalog have no known app
+  catalog app, or any package, up to 15 apps; **+** › Restore the default
+  set undoes your changes. Apps outside the catalog have no known app
   link, and many TVs won't open an app by package — those chips are drawn
   muted, and Fling tells you when the TV didn't open one.
 - **D-pad** — arrows, OK, Back, Home. Navigate anything. The switch under
   the app grid swaps it for a **Touchpad** (drag for arrows, click = OK,
-  right-click = Back), **Numbers** (digits — the Mac's digit keys work too —
-  channel ±, Input, Guide, Info, Settings) or **Media** (track, seek,
-  stop, subtitles, audio track, colour buttons).
-- **Mac keyboard as the remote** — while the panel is open, the keyboard
-  drives the TV: arrow keys (or W A S D with E = OK and Q = Back), Return =
-  OK, Delete = Back, Home, + / − for volume, Space = OK (play / pause while
-  casting). Hold an arrow to repeat. On the Numbers page the digit keys type
-  digits. ⌘V types the clipboard text on the TV
-  and Esc closes the panel. Keys are left alone while you type in a panel
-  field or hold ⌘ / ⌃ / ⌥, and the ⌨ badge turns the keyboard remote off.
+  right-click = Back, middle-click = Home), **Numbers** (digits — the Mac's
+  digit keys work too — channel ±, Input, Guide, Info, Settings) or **Media**
+  (track, seek, stop, subtitles, audio track, colour buttons; while casting,
+  its play / pause controls the cast).
+- **Mac keyboard as the remote** — while the panel is open and the ⌨ badge
+  is on, the keyboard drives the TV: the arrow keys, or W A S D (E = OK,
+  Q = Back) if you pick that with the switch under the d-pad (the arrow keys
+  are then left alone); Return = OK, Delete = Back, Home, + / − for volume,
+  Space = OK (play / pause while casting). Hold an arrow to repeat. On the
+  Numbers page the digit keys type digits. ⌘V types the clipboard text on
+  the TV and Esc closes the panel. Keys are left alone while you type in a
+  panel field or hold ⌘ / ⌃ / ⌥; click the ⌨ badge to turn the keyboard
+  remote off.
 - **Scroll to navigate** — two-finger scroll (or mouse wheel) anywhere over
   the open panel moves through the TV's rows and grids; horizontal scrolling
   moves sideways. Flick momentum is ignored so lists don't run away.
@@ -136,8 +147,10 @@ HDMI-CEC.
   slider controls the cast stream instead.
 - **Type on TV** — put the TV's cursor in any text field (search, login),
   click the keyboard button and type. By default the letters appear on the
-  TV as you type and Return runs it (search / OK). Right-click the button to
-  switch to **Send on Return**, which sends the text in one shot.
+  TV as you type, clearing the field deletes them there, and Return runs it
+  (search / OK). The bolt button, or right-clicking the keyboard button,
+  switches to **Send on Return**, which sends the text in one shot. The
+  paste button (or ⌘V) types the clipboard text on the TV.
 - **Language** — English or Russian. It follows macOS; the Language row in
   the panel or the right-click menu switches it.
 - **Voice search** — click the mic, speak, click again. Your Mac microphone
@@ -146,24 +159,30 @@ HDMI-CEC.
 - **Scenes, sleep timer, on / off** — the **⋯** key beside power. A scene
   runs steps in order (turn on, open an app, set the volume, press a
   button, wait, start the sleep timer, turn off); the sleep timer turns the
-  TV off after 15 min – 2 h. Scenes and the timer are also in the menu-bar
-  icon's right-click menu.
+  TV off after 15 min – 2 h. A scene can switch to its own TV first; it
+  doesn't run if that TV isn't found. Choosing another TV stops a running
+  scene and cancels the sleep timer. Scenes and the timer are also in the
+  menu-bar icon's right-click menu once the TV is paired.
+- **Open at Login** — in the panel and the right-click menu.
 
 **More than one TV?** The panel footer shows the active device; a **Switch**
-menu appears when several are on the network. Pairing is per-TV. When the TV
-in use stops answering and another known TV does, the footer offers a
-one-click switch to it.
+menu appears when several are on the network. Pairing is per-TV. The dot is
+green when the TV answers, red when it doesn't, grey before the first check.
+When the TV in use stops answering and another known TV does, the footer
+offers a one-click switch to it.
 
 ## Troubleshooting
 
 | Symptom | Fix |
 |---|---|
 | "No device found" in the footer | Same Wi-Fi network? Some routers isolate wireless clients ("AP isolation") which blocks discovery — check the router setting. The scan also takes ~10 s after the panel opens. |
-| "The TV did not respond" | The TV is in deep standby or unplugged. Click **Turn TV On** first, then retry. |
+| "The TV did not respond" | The TV is in deep standby or unplugged. Wake it with its own remote (before pairing, **Turn TV On** works too), then retry. |
 | Pairing code rejected | Codes expire quickly. Click **Pair with TV** again and type the fresh code. |
 | "Reconnecting to the TV…" | A TV that just woke up can refuse the first connections; Fling retries for about 12 s. Presses during that wait are dropped, not sent late. |
 | "The TV has forgotten this Mac" | A TV factory reset or OS update clears its paired remotes. Click **Pair with TV** and type the code from the TV. |
-| "The remote isn't answering" | The TV is off or on another network. Turn it on (or click **Turn TV On**) and try again. |
+| "The remote isn't answering" | The TV is off or on another network. Turn it on with its own remote and try again. |
+| ⌘⇧C does nothing from other apps | System Settings → Privacy & Security → Accessibility → enable Fling. macOS only passes other apps' keystrokes to apps allowed there; with the panel open ⌘⇧C works without it. |
+| After an update, macOS asks for your password for "Fling Android TV Remote" | Each update is a new signature to macOS, so it asks before the new copy uses the remote's key in your keychain. Enter your Mac password and click **Always Allow**. |
 | Typed text goes nowhere | The TV needs a text field focused on screen first — the protocol commits into the active field only. |
 | Mic button does nothing | System Settings → Privacy & Security → Microphone → enable Fling. |
 | Panel says "Fling needs catt" | The Cast engine is missing — rerun the install one-liner, or use the panel's **Copy install command**. |
@@ -177,7 +196,7 @@ Every TV-remote session writes a diagnostic log to `~/Library/Logs/Fling.log`
 ## Update / uninstall
 
 **Update** — rerun the install one-liner. It replaces the app in place; your
-TV pairing survives.
+TV pairing survives (macOS asks once for the keychain, see Troubleshooting).
 
 **Uninstall** —
 
@@ -188,7 +207,9 @@ uv tool uninstall catt
 
 The Application Support folder holds the TV pairing certificate; the pairing
 also has a keychain item named "Fling Android TV Remote" you can delete in
-Keychain Access.
+Keychain Access. Saved settings (remembered TVs, favourites, scenes,
+language) go with `defaults delete com.damionrashford.fling`, and the log with
+`rm ~/Library/Logs/Fling.log`.
 
 ## Compatibility
 
@@ -204,8 +225,12 @@ everything.
 
 ## Privacy
 
-Everything runs on your LAN. No servers, no accounts, no analytics, nothing
-phones home. The mic streams to your TV only while the mic button is red.
+No Fling servers, no accounts, no analytics, nothing phones home. Fling
+talks to your TVs on your network; the only other traffic is the panel
+loading YouTube thumbnails, yt-dlp (inside catt) reaching the video site
+when it extracts a stream, and the Cast wake, which has the TV open
+example.com for a moment. The mic streams to your TV only while the mic
+button is red.
 
 ## Documentation
 
@@ -225,13 +250,13 @@ Sources/
 ├── Fling/       menu bar app — panel UI, status item, shortcuts, scroll remote
 └── FlingKit/    state hub, casting pipeline, browser + process seams
     └── AndroidTVRemote/   dependency-free Android TV Remote v2 client
-Tests/FlingKitTests/       299 hermetic tests — no TV, browser, or network
+Tests/FlingKitTests/       hermetic tests — no TV, browser, or network
 Scripts/                   bundle, installers, binary publishing
 bin/Fling                  the universal binary the installers serve
 ```
 
 ```sh
-swift build && swift test    # 299 tests
+swift build && swift test    # build and run the test suite
 ./Scripts/bundle.sh          # signed .app in build/ (identity in Scripts/signing-identity.local, else ad-hoc)
 ./Scripts/publish-bin.sh     # refresh bin/Fling, the binary the installer serves
 ```

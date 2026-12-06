@@ -34,6 +34,8 @@ final class TouchpadNavTests: XCTestCase {
     func test_a_huge_jump_is_capped() {
         var nav = TouchpadNav()
         XCTAssertEqual(nav.drag(dx: 1000, dy: 0).count, TouchpadNav.maxStepsPerEvent)
+        // The rest of the jump is dropped, not sent with the next drag events.
+        XCTAssertEqual(nav.drag(dx: 1, dy: 0), [])
     }
 }
 
@@ -155,14 +157,76 @@ final class RemoteExtrasTests: XCTestCase {
         AppState(catt: nil, browsers: BrowserReader(runner: FakeRunner()))
     }
 
+    private let tvA = DeviceInfo(ip: "192.0.2.10", name: "Bedroom", model: "TCL")
+    private let tvB = DeviceInfo(ip: "192.0.2.11", name: "Living room", model: "TCL")
+
     func test_sleep_timer_sets_and_cancels() {
         let state = makeState()
+        state.selectedDevice = tvA
         let d = ScratchDefaults()
         let extras = RemoteExtras(state: state, store: d.store)
         extras.setSleep(minutes: 30)
         XCTAssertEqual(extras.sleepMinutesLeft, 30)
         extras.setSleep(minutes: nil)
         XCTAssertNil(extras.sleepDeadline)
+    }
+
+    /// Without a TV the timer would fire on whichever TV is chosen later.
+    func test_sleep_timer_needs_a_tv() {
+        let state = makeState()
+        let extras = RemoteExtras(state: state, store: ScratchDefaults().store)
+        extras.setSleep(minutes: 30)
+        XCTAssertNil(extras.sleepDeadline)
+        XCTAssertEqual(state.lastError, TVConnectionText.noTV)
+    }
+
+    func test_sleep_timer_follows_its_tv_to_a_new_address() {
+        let state = makeState()
+        state.selectedDevice = tvA
+        let extras = RemoteExtras(state: state, store: ScratchDefaults().store)
+        extras.setSleep(minutes: 30)
+        state.selectedDevice = DeviceInfo(ip: "192.0.2.99", name: tvA.name, model: tvA.model)
+        XCTAssertNotNil(extras.sleepDeadline)
+    }
+
+    /// The notice used to be erased by `select` straight after it was posted.
+    func test_choosing_another_tv_cancels_the_sleep_timer_and_says_so() async {
+        let state = makeState()
+        state.selectedDevice = tvA
+        let extras = RemoteExtras(state: state, store: ScratchDefaults().store)
+        extras.setSleep(minutes: 30)
+        await state.select(device: tvB)
+        XCTAssertNil(extras.sleepDeadline)
+        XCTAssertEqual(state.lastError, "Sleep timer cancelled: another TV was selected.")
+    }
+
+    private func waitForSceneEnd(_ extras: RemoteExtras) async {
+        let end = Date().addingTimeInterval(5)
+        while extras.runningScene != nil && Date() < end { try? await Task.sleep(for: .milliseconds(20)) }
+    }
+
+    /// Running it on another TV could turn off the wrong one.
+    func test_a_scene_for_a_tv_that_isnt_found_does_not_run() async {
+        let state = makeState()
+        state.selectedDevice = tvA
+        state.devices = [tvA]
+        let extras = RemoteExtras(state: state, store: ScratchDefaults().store)
+        extras.run(TVScene(name: "Night", tv: tvB.name, steps: [.off]))
+        await waitForSceneEnd(extras)
+        XCTAssertEqual(state.lastError, "Scene “Night” didn't run: TV “Living room” wasn't found.")
+        XCTAssertEqual(state.selectedDevice, tvA)
+    }
+
+    /// "Wait, then turn off" must not turn off a TV chosen during the wait.
+    func test_a_scene_stops_when_another_tv_is_chosen() async {
+        let state = makeState()
+        state.selectedDevice = tvA
+        let extras = RemoteExtras(state: state, store: ScratchDefaults().store)
+        extras.run(TVScene(name: "Night", steps: [.wait(seconds: 1), .off]))
+        try? await Task.sleep(for: .milliseconds(200))
+        state.selectedDevice = tvB
+        await waitForSceneEnd(extras)
+        XCTAssertEqual(state.lastError, "Scene “Night” stopped: another TV was selected.")
     }
 
     func test_turning_off_an_unpaired_tv_says_why() async {
@@ -204,3 +268,16 @@ final class RemoteExtrasTests: XCTestCase {
         XCTAssertNotNil(RemoteExtras.notOpenedMessage(prime, reported: "com.google.android.tvlauncher"))
     }
 }
+
+final class SceneStoreLoadTests: XCTestCase {
+    /// One scene this version can't read is skipped; the others survive.
+    func test_an_unreadable_scene_does_not_wipe_the_others() throws {
+        let d = ScratchDefaults()
+        let good = TVScene(name: "Movie", steps: [.wake])
+        var json = try XCTUnwrap(String(data: JSONEncoder().encode([good]), encoding: .utf8))
+        json = String(json.dropLast()) + #",{"name":"From the future","steps":[{"teleport":{}}]}]"#
+        d.store.set(Data(json.utf8), forKey: "scenes")
+        XCTAssertEqual(SceneStore.load(from: d.store).map(\.name), ["Movie"])
+    }
+}
+

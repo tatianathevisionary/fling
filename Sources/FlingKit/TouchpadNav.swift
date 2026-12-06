@@ -34,6 +34,9 @@ public struct TouchpadNav {
                 break
             }
         }
+        // At the cap the rest of the jump is dropped, or it would keep
+        // sending presses on every following drag event.
+        if keys.count == Self.maxStepsPerEvent { reset() }
         return keys
     }
 

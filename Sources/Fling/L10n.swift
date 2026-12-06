@@ -50,14 +50,6 @@ struct LanguageRoot<Content: View>: View {
     var body: some View { content.id(lang.current) }
 }
 
-/// Pairing code: the keys under A–F on a Russian layout give ф и с в у а —
-/// map them back, keep hex only, at most 6.
-func pinClean(_ s: String) -> String {
-    let ru: [Character: Character] = ["ф": "A", "и": "B", "с": "C", "в": "D", "у": "E", "а": "F"]
-    let mapped = s.lowercased().map { ru[$0] ?? Character($0.uppercased()) }
-    return String(mapped.filter { "0123456789ABCDEF".contains($0) }.prefix(6))
-}
-
 func tr<S: StringProtocol>(_ s: S) -> String {
     let text = String(s)
     guard Lang.isRussian, !text.isEmpty else { return text }
@@ -65,7 +57,10 @@ func tr<S: StringProtocol>(_ s: S) -> String {
     for (rx, template) in RU.patterns {
         let range = NSRange(text.startIndex..., in: text)
         if rx.firstMatch(in: text, range: range) != nil {
-            return RU.fixList(rx.stringByReplacingMatches(in: text, range: range, withTemplate: template))
+            let replaced = rx.stringByReplacingMatches(in: text, range: range, withTemplate: template)
+            // Only the onboarding text joins browser names into a list; other
+            // patterns capture names (TVs, apps, scenes) that must stay as they are.
+            return rx === RU.onboarding ? RU.fixList(replaced) : replaced
         }
     }
     return text
@@ -73,6 +68,7 @@ func tr<S: StringProtocol>(_ s: S) -> String {
 
 private enum RU {
     static let exact: [String: String] = [
+        "Space": "Пробел",
         // panel
         "Fling needs permission": "Fling нужно разрешение",
         "Grant access": "Дать доступ",
@@ -272,13 +268,17 @@ private enum RU {
         (#"^(\d+) s$"#, "$1 с"),
         (#"^Scene “(.+)”: the TV doesn't report its volume — step skipped\.$"#,
          "Сцена «$1»: ТВ не сообщает громкость — шаг пропущен."),
-        (#"^TV “(.+)” not found — the scene ran on the current TV\.$"#,
-         "ТВ «$1» не найден — сцена выполнена на текущем ТВ."),
+        (#"^Scene “(.+)” didn't run: TV “(.+)” wasn't found\.$"#,
+         "Сцена «$1» не запущена: ТВ «$2» не найден."),
+        (#"^Scene “(.+)” stopped: another TV was selected\.$"#,
+         "Сцена «$1» остановлена: выбран другой ТВ."),
         (#"^The TV didn't open (.+): Fling knows no app link for it, and most TVs won't open an app by its package name\. Open it from the TV's home screen\.$"#,
          "ТВ не открыл $1: ссылка для этого приложения неизвестна, а по имени пакета большинство ТВ приложения не открывают. Откройте его с главного экрана ТВ."),
         (#"^The TV didn't open (.+): this TV doesn't accept the app's link\. Open it from the TV's home screen\.$"#,
          "ТВ не открыл $1: этот ТВ не принимает ссылку приложения. Откройте его с главного экрана ТВ."),
     ].map { (try! NSRegularExpression(pattern: $0.0, options: [.dotMatchesLineSeparators]), $0.1) }
+
+    static let onboarding = patterns.first { $0.0.pattern.hasPrefix("^macOS asks separately") }!.0
 
     /// Pieces the onboarding text builds its browser list from.
     static func fixList(_ s: String) -> String {

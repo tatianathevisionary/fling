@@ -39,7 +39,7 @@ final class AndroidTVStartFailureTests: XCTestCase {
         // errSSLPeerBadCert (-9825): under TLS 1.3 the TV's bad_certificate
         // alert lands on the first read/write after `.ready` (issue #6).
         let error = NWError.tls(-9825)
-        guard case .tlsHandshakeFailed(let detail) = ATVFramedConnection.transferFailure(error) else {
+        guard case .tlsHandshakeFailed(let detail) = ATVFramedConnection.transferFailure(error, afterData: false) else {
             return XCTFail("expected tlsHandshakeFailed")
         }
         XCTAssertTrue(detail.contains("9825"), detail)
@@ -48,14 +48,22 @@ final class AndroidTVStartFailureTests: XCTestCase {
     func test_reset_mid_session_stays_connectionFailed() {
         // A reset on an established session is not a certificate rejection.
         let error = NWError.posix(.ECONNRESET)
-        guard case .connectionFailed(let detail) = ATVFramedConnection.transferFailure(error) else {
+        guard case .connectionFailed(let detail) = ATVFramedConnection.transferFailure(error, afterData: true) else {
             return XCTFail("expected connectionFailed")
         }
         XCTAssertEqual(detail, String(describing: error))
     }
 
+    /// Once the TV has sent anything it accepted this Mac's certificate, so a
+    /// later TLS error must not read as "the TV forgot this Mac".
+    func test_tls_error_after_the_tv_has_spoken_is_a_dropped_session() {
+        guard case .connectionFailed = ATVFramedConnection.transferFailure(NWError.tls(-9806), afterData: true) else {
+            return XCTFail("expected connectionFailed")
+        }
+    }
+
     func test_tls_alert_after_ready_does_not_retry_without_voice() {
-        let error = ATVFramedConnection.transferFailure(NWError.tls(-9825))
+        let error = ATVFramedConnection.transferFailure(NWError.tls(-9825), afterData: false)
         XCTAssertFalse(ATVRemoteClient.shouldRetryWithoutVoice(after: error,
                                                                voiceRequested: true,
                                                                tlsEstablished: true))

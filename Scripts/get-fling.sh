@@ -39,6 +39,6 @@ fi
 echo "==> Launching Fling"
 open "$APP"
 echo ""
-echo "Done — Fling is the cast icon in the menu bar."
+echo "Done — Fling is the TV icon in the menu bar."
 echo "First run: approve the permission prompts, then click"
-echo "'Set Up TV Power…' and type the code the TV shows."
+echo "'Pair with TV' and type the code the TV shows."

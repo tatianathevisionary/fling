@@ -111,3 +111,27 @@ final class TVReachabilityTests: XCTestCase {
         XCTAssertFalse(closed)
     }
 }
+
+final class DeviceMergeSafetyTests: XCTestCase {
+    private let bedroom = DeviceInfo(ip: "192.0.2.10", name: "Bedroom", model: "TCL")
+
+    /// Another TV answering on the chosen TV's old address must not silently
+    /// become the chosen TV (and inherit its pairing).
+    func test_another_tv_on_the_old_address_is_not_chosen() {
+        let stranger = DeviceInfo(ip: "192.0.2.10", name: "Kitchen", model: "TCL")
+        let merged = DeviceMemory.merge(found: [stranger], known: [bedroom], selected: bedroom)
+        XCTAssertNil(merged.selected)
+        XCTAssertEqual(merged.devices, [stranger])
+    }
+
+    func test_the_same_tv_at_its_address_stays_chosen() {
+        let merged = DeviceMemory.merge(found: [bedroom], known: [bedroom], selected: bedroom)
+        XCTAssertEqual(merged.selected, bedroom)
+    }
+
+    func test_the_chosen_tv_is_followed_to_a_new_address() {
+        let moved = DeviceInfo(ip: "192.0.2.20", name: "Bedroom", model: "TCL")
+        let merged = DeviceMemory.merge(found: [moved], known: [bedroom], selected: bedroom)
+        XCTAssertEqual(merged.selected, moved)
+    }
+}

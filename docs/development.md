@@ -20,7 +20,7 @@ contend for the default `.build` lock. All `.build*/` paths are gitignored.
 
 ## The test suite
 
-299 tests, ~3 s, fully hermetic: subprocesses are faked through the
+The suite takes a few seconds and is fully hermetic: subprocesses are faked through the
 `ProcessRunning` seam, the TV transport through `ATVTransporting`, and the
 protocol layer is pinned by golden-byte tests hand-derived from the proto
 field numbers. When behavior was verified against real hardware, the test
@@ -50,10 +50,14 @@ FLING_LIVE_ATV_HOST=<tv-ip> FLING_LIVE_ATV_ACTION=read   swift test --filter Liv
 # actions: read | key:<code> | app:<link> | text:<string> | power
 ```
 
-`read` is invisible on-screen (connect, report power state, disconnect);
+`read` is invisible on-screen (connect, report the power state, wait 3 s,
+report it again);
 everything else visibly drives the TV — aim it at a set nobody is watching.
 Cross-check results over the cast channel (`catt -d <ip> info` shows the
 foreground app) and read `~/Library/Logs/Fling.log` for the wire exchange.
+
+`LiveBrowserTests` reads the front tab of a running Chrome and Safari; it
+does nothing unless `FLING_LIVE_BROWSER=1` is set.
 
 ## Adding an app to the launcher
 

@@ -188,6 +188,9 @@ struct SectionLabel: View {
 struct TVPinEntry: View {
     @ObservedObject var state: AppState
     @State private var pin = ""
+    /// The panel holds the keyboard, so the field must have focus or the
+    /// first characters of the code would go to the TV.
+    @FocusState private var pinFocused: Bool
 
     private var verifying: Bool { state.tvPairing == .verifying }
     private var code: String { pin.trimmingCharacters(in: .whitespaces).uppercased() }
@@ -198,11 +201,13 @@ struct TVPinEntry: View {
                 .font(.system(size: 11.5)).foregroundStyle(.secondary)
             HStack(spacing: 6) {
                 TextField(tr("A1B2C3"), text: $pin)
+                    .focused($pinFocused)
+                    .onAppear { pinFocused = true }
                     .textFieldStyle(.roundedBorder)
                     .font(.system(size: 12, design: .monospaced))
                     .disabled(verifying)
                     .onSubmit { submit() }
-                    .onChange(of: pin) { _, v in let c = pinClean(v); if c != v { pin = c } }
+                    .onChange(of: pin) { _, v in let c = PairingCode.clean(v); if c != v { pin = c } }
                 if verifying {
                     ProgressView().controlSize(.small)
                 } else {

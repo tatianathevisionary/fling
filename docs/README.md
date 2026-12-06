@@ -18,6 +18,7 @@ delegated to [`catt`](https://github.com/skorokithakis/catt) via subprocess;
 TV control (power, apps, d-pad, typing, voice) is a native Swift
 implementation of the Android TV Remote protocol v2 with zero dependencies.
 All state funnels through one `@MainActor` observable object, `AppState`;
-all I/O runs off the main actor. Everything operates on the local network —
-there is no server component anywhere. The test suite (299 tests) runs
-without a TV; a gated live driver exists for hardware verification.
+all I/O runs off the main actor. There is no server component anywhere: Fling
+talks to the TVs on the local network, and only thumbnails, yt-dlp and the
+Cast wake reach outside it. The test suite runs without a TV; a gated live
+driver exists for hardware verification.

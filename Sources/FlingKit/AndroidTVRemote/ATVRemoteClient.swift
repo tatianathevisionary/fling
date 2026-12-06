@@ -89,7 +89,7 @@ public actor ATVRemoteClient {
         let voiceRequested = enableVoice && !voiceRejectedByTV
         do {
             try await connectOnce(host: host, port: port, voice: voiceRequested)
-        } catch let error where Self.shouldRetryWithoutVoice(after: error,
+        } catch let error where !Task.isCancelled && Self.shouldRetryWithoutVoice(after: error,
                                                             voiceRequested: voiceRequested,
                                                             tlsEstablished: tlsEstablishedInLastConnect) {
             ATVLog.shared.log("remote", "handshake failed with VOICE requested (\(error)); retrying without voice")
@@ -365,6 +365,11 @@ public actor ATVRemoteClient {
                 return
             }
         }
+    }
+
+    /// Ends the session on purpose (another TV was chosen).
+    public func disconnect() {
+        teardown(emitDisconnected: isConnected)
     }
 
     private func teardown(emitDisconnected: Bool) {
