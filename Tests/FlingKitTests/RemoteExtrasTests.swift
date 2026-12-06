@@ -52,6 +52,14 @@ final class FavoriteAppsTests: XCTestCase {
         XCTAssertEqual(FavoriteApps.load(tv: "Living room", from: d.store), FavoriteApps.defaults)
     }
 
+    /// The link form verified on hardware; a different one may open the browser.
+    func test_apple_tv_launches_by_its_verified_link() {
+        let app = TVApp.catalog.first { $0.name == "Apple TV" }
+        XCTAssertEqual(app?.link, "https://tv.apple.com")
+        XCTAssertEqual(app?.package, "com.apple.atve.androidtv.appletv")
+        XCTAssertEqual(TVApp.displayName(forPackage: "com.apple.atve.androidtv.appletv"), "Apple TV")
+    }
+
     func test_defaults_are_the_catalog_with_its_links() {
         XCTAssertEqual(FavoriteApps.defaults.map(\.package), TVApp.catalog.map(\.package))
         XCTAssertTrue(FavoriteApps.defaults.allSatisfy(\.hasAppLink))

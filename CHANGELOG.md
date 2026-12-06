@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Apple TV in the app launcher (#7).
 - Mac keyboard as the TV remote while the panel is open: arrows or W A S D,
   Return, Delete, Home, + / − volume, Space, ⌘V to type the clipboard on the
   TV, Esc to close the panel. Before pairing, a key either reaches a TV that

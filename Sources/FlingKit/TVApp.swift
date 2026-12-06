@@ -36,6 +36,10 @@ public extension TVApp {
               package: "com.plexapp.android"),
         TVApp(name: "Tubi", link: "https://tubitv.com/",
               package: "com.tubitv"),
+        // Verified 2026-12-06 on TCL Google TV: the https link opens the app
+        // (the TV then reports this package in front).
+        TVApp(name: "Apple TV", link: "https://tv.apple.com",
+              package: "com.apple.atve.androidtv.appletv"),
     ]
 
     /// Panel label for a foreground package: catalog name, else the last

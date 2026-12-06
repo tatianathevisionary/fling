@@ -118,7 +118,7 @@ HDMI-CEC.
 - **Now playing** — the header shows which app the TV has in the foreground
   ("Now: Netflix"), and that app lights up in the launcher grid.
 - **App launcher** — one click opens YouTube, Netflix, Prime Video, Disney+,
-  Spotify, Plex, or Tubi on the TV. The grid is per TV: right-click a chip
+  Spotify, Plex, Tubi or Apple TV on the TV. The grid is per TV: right-click a chip
   to move, rename or remove it; **+** adds the app open on the TV, another
   catalog app, or any package, up to 15 apps; **+** › Restore the default
   set undoes your changes. Apps outside the catalog have no known app
