@@ -2,18 +2,23 @@ import AppKit
 import Combine
 import FlingKit
 
-/// While the panel is open, the Mac keyboard drives the TV — the same keys as the
-/// Windows / Linux builds: arrows (hold to repeat), Return = OK, Delete = Back,
-/// Home, + / − volume — or W A S D (E = OK, Q = Back) when that scheme is picked, Space (play/pause while casting, OK otherwise),
-/// Shift+← / → seek, ⌘V pastes the clipboard text on the TV. Not paired yet but casting: ← / → seek, Space pauses.
+/// While the panel is open, the Mac keyboard drives the TV: arrows (hold to
+/// repeat), Return = OK, Delete = Back, Home, + / − volume, or W A S D
+/// (E = OK, Q = Back) when that scheme is picked, Space (play/pause while
+/// casting, OK otherwise), Shift+← / → seek, ⌘V pastes the clipboard text on
+/// the TV. Not paired yet but casting: ← / → seek, Space pauses. What each key
+/// does is `RemoteKeyMap` in FlingKit; this class only reads events.
 ///
 /// Works like ScrollRemote: a local monitor, only for events in the panel's
 /// window, never while a text field ("Type on TV", pairing code) is being
 /// edited, never with ⌘ / ⌃ / ⌥ held.
 ///
 /// Fling is a menu-bar (accessory) app, so macOS keeps the keyboard on the
-/// frontmost app even with the panel open. The app is activated while the
-/// panel is shown and handed back when it closes; Esc closes the panel.
+/// frontmost app even with the panel open. When the keys can do something
+/// (paired, or casting) the app is activated while the panel is shown and
+/// handed back when it closes; Esc closes the panel. While Fling is active the
+/// global ⌘⇧C monitor never fires (it only sees other apps' events), so ⌘⇧C
+/// and ⌘. are handled here too.
 @MainActor
 final class KeyRemote {
     private let state: AppState
@@ -54,9 +59,21 @@ final class KeyRemote {
             }
         }
     }
-    private static let repeatable: Set<UInt16> = [K.left, K.right, K.up, K.down,
-                                                  K.equal, K.minus, K.padPlus, K.padMinus]
-    private static let seekStep = 30
+    private static func remoteKey(_ key: UInt16) -> RemoteKeyMap.Key? {
+        switch key {
+        case K.up: return .up
+        case K.down: return .down
+        case K.left: return .left
+        case K.right: return .right
+        case K.ret, K.enter: return .ok
+        case K.delete, K.fwdDelete: return .back
+        case K.home: return .home
+        case K.equal, K.padPlus: return .volumeUp
+        case K.minus, K.padMinus: return .volumeDown
+        case K.space: return .space
+        default: return nil
+        }
+    }
 
     init(state: AppState, isTarget: @escaping (NSEvent) -> Bool) {
         self.state = state
@@ -78,9 +95,10 @@ final class KeyRemote {
         enabledSink = KeyCapture.shared.$enabled.dropFirst().sink { [weak self] enabled in
             DispatchQueue.main.async {
                 guard let self else { return }
-                if enabled, let popover = self.popover, popover.isShown, !NSApp.isActive {
+                if enabled, let popover = self.popover, popover.isShown, !NSApp.isActive,
+                   self.keysDoSomething {
                     self.activatedByUs = true
-                    NSApp.activate(ignoringOtherApps: true)
+                    NSApp.activate()
                 }
                 self.updateCapture()
             }
@@ -103,12 +121,16 @@ final class KeyRemote {
         for o in observers { NotificationCenter.default.removeObserver(o) }
     }
 
+    /// Unpaired and not casting, the keys do nothing, so the panel leaves the
+    /// keyboard with the app the user is in.
+    private var keysDoSomething: Bool { state.tvPaired || state.panel == .casting }
+
     private func panelShown(_ shown: NSPopover?) {
         if let shown { popover = shown }
         defer { updateCapture() }
-        guard KeyCapture.shared.enabled, !NSApp.isActive else { return }   // off: leave the keyboard alone
+        guard KeyCapture.shared.enabled, !NSApp.isActive, keysDoSomething else { return }
         activatedByUs = true
-        NSApp.activate(ignoringOtherApps: true)
+        NSApp.activate()
     }
 
     /// Give the keyboard back to the app the user was in, unless a real Fling
@@ -125,8 +147,18 @@ final class KeyRemote {
 
     private func handle(_ event: NSEvent) -> Bool {
         if event.window?.firstResponder is NSText { return false }   // typing in a field
-        guard KeyCapture.shared.enabled else { return false }
         let mods = event.modifierFlags.intersection([.command, .control, .option, .shift])
+        let character = event.charactersIgnoringModifiers?.lowercased()
+        // Fling is the active app here, so the system-wide shortcuts land in this monitor.
+        if mods == [.command, .shift] && character == "c" {
+            if !event.isARepeat { Task { await state.castFrontmostTab() } }
+            return true
+        }
+        if mods == .command && character == "." {
+            if !event.isARepeat, state.panel == .casting { Task { await state.stopCasting() } }
+            return true
+        }
+        guard KeyCapture.shared.enabled else { return false }
         if mods == .command && event.keyCode == K.v && state.tvPaired {   // ⌘V: clipboard → TV
             if !event.isARepeat, let clip = NSPasteboard.general.string(forType: .string)?
                 .trimmingCharacters(in: .whitespacesAndNewlines), !clip.isEmpty {
@@ -141,51 +173,26 @@ final class KeyRemote {
             popover.performClose(nil)
             return true
         }
-        if event.isARepeat && !Self.repeatable.contains(key) { return true }   // swallow, don't spam
-        let casting = state.panel == .casting
-        let shift = event.modifierFlags.contains(.shift)
-
-        if casting && shift && (key == K.left || key == K.right) {
-            if !event.isARepeat { seek(key == K.right) }
-            return true
-        }
-        if state.tvPaired {
-            let code: Int32
-            switch key {
-            case K.up: code = ATVKeyCode.dpadUp
-            case K.down: code = ATVKeyCode.dpadDown
-            case K.left: code = ATVKeyCode.dpadLeft
-            case K.right: code = ATVKeyCode.dpadRight
-            case K.ret, K.enter: code = ATVKeyCode.dpadCenter
-            case K.delete, K.fwdDelete: code = ATVKeyCode.back
-            case K.home: code = ATVKeyCode.home
-            case K.equal, K.padPlus: code = ATVKeyCode.volumeUp
-            case K.minus, K.padMinus: code = ATVKeyCode.volumeDown
-            case K.space:
-                if casting {
-                    Task { await state.togglePlayPause() }
-                    return true
-                }
-                code = ATVKeyCode.dpadCenter
-            default: return false
-            }
+        guard let remoteKey = Self.remoteKey(key) else { return false }
+        let action = RemoteKeyMap.action(for: remoteKey,
+                                         shift: event.modifierFlags.contains(.shift),
+                                         isRepeat: event.isARepeat,
+                                         casting: state.panel == .casting,
+                                         paired: state.tvPaired)
+        switch action {
+        case .tvKey(let code):
             RemoteKeyFlash.post(code)
             Task { await state.pressTVKey(code) }
-            return true
+        case .seek(let forward):
+            Task { await state.seek(by: forward ? AppState.seekStep : -AppState.seekStep) }
+        case .playPause:
+            Task { await state.togglePlayPause() }
+        case .swallow:
+            break
+        case .ignore:
+            return false
         }
-        if casting {   // no remote yet — keep cast transport on the keys
-            switch key {
-            case K.left, K.right: seek(key == K.right); return true
-            case K.space: Task { await state.togglePlayPause() }; return true
-            default: return false
-            }
-        }
-        return false
-    }
-
-    private func seek(_ forward: Bool) {
-        let s = forward ? Self.seekStep : -Self.seekStep
-        Task { await state.seek(by: s) }
+        return true
     }
 }
 
