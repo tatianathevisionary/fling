@@ -65,6 +65,9 @@ struct ContextMenuBuilder {
         let login = action("Open at Login") { LoginItem.toggle() }
         login.state = LoginItem.isEnabled ? .on : .off
         menu.addItem(login)
+        if !ShortcutAccess.granted {
+            menu.addItem(action("Allow ⌘⇧C in other apps…") { ShortcutAccess.request() })
+        }
 
         menu.addItem(action(Lang.switchTitle) { Lang.toggle() })
         menu.addItem(action("Quit Fling", key: "q", modifiers: [.command]) {

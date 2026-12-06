@@ -70,10 +70,11 @@ the TV shows a 6-character code → type it into the panel → **Pair**.
 ## Casting
 
 Open a video page in Chrome or Safari, then either press **⌘⇧C** or click
-**Cast this tab**. With the panel open ⌘⇧C always works; from other apps it
+**Cast this tab**. With the panel open ⌘⇧C always works. From other apps it
 needs Fling allowed under System Settings › Privacy & Security ›
 Accessibility, because macOS only passes other apps' keystrokes to apps
-allowed there.
+allowed there: until then the panel shows **Allow ⌘⇧C in other apps…**,
+which brings up macOS's prompt, and ⌘⇧C works as soon as it's allowed.
 **Cast clipboard URL** casts a link you've copied instead.
 
 What plays: YouTube; direct media files (mp4, m4v, webm, mp3, m4a, aac,
@@ -181,7 +182,7 @@ offers a one-click switch to it.
 | "Reconnecting to the TV…" | A TV that just woke up can refuse the first connections; Fling retries for about 12 s. Presses during that wait are dropped, not sent late. |
 | "The TV has forgotten this Mac" | A TV factory reset or OS update clears its paired remotes. Click **Pair with TV** and type the code from the TV. |
 | "The remote isn't answering" | The TV is off or on another network. Turn it on with its own remote and try again. |
-| ⌘⇧C does nothing from other apps | System Settings → Privacy & Security → Accessibility → enable Fling. macOS only passes other apps' keystrokes to apps allowed there; with the panel open ⌘⇧C works without it. |
+| ⌘⇧C does nothing from other apps | Click **Allow ⌘⇧C in other apps…** in the panel, or enable Fling under System Settings → Privacy & Security → Accessibility. macOS only passes other apps' keystrokes to apps allowed there; with the panel open ⌘⇧C works without it. |
 | After an update, macOS asks for your password for "Fling Android TV Remote" | Each update is a new signature to macOS, so it asks before the new copy uses the remote's key in your keychain. Enter your Mac password and click **Always Allow**. |
 | Typed text goes nowhere | The TV needs a text field focused on screen first — the protocol commits into the active field only. |
 | Mic button does nothing | System Settings → Privacy & Security → Microphone → enable Fling. |

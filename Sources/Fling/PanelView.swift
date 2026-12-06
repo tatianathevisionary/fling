@@ -143,6 +143,10 @@ struct PanelView: View {
             MenuRow(title: LoginItem.isEnabled ? "✓ Open at Login" : "Open at Login") {
                 LoginItem.toggle()
             }
+            // Without Accessibility, ⌘⇧C only works while the panel is open.
+            if !ShortcutAccess.granted {
+                MenuRow(title: "Allow ⌘⇧C in other apps…") { ShortcutAccess.request() }
+            }
             MenuRow(title: Lang.switchTitle) { Lang.toggle() }
             MenuRow(title: "Quit Fling", shortcut: "⌘Q") { NSApp.terminate(nil) }
             Separator()
