@@ -214,12 +214,12 @@ driver — lives in [docs/](docs/).
 
 **Founders**
 
-- Damion Rashford ([damionrashford](https://github.com/damionrashford))
-- Tatiana Pustovetova ([tatianathevisionary](https://github.com/tatianathevisionary))
+- Damion Rashford ([@damionrashford](https://github.com/damionrashford))
+- Tatiana Pustovetova ([@tatianathevisionary](https://github.com/tatianathevisionary))
 
 **Contributors**
 
-- Vadim ([orfixe](https://github.com/orfixe))
+- Vadim ([@orfixe](https://github.com/orfixe))
 
 Thank you to everyone who has contributed. Want to help? Open an issue or a
 pull request — see [License](#license) for the contribution terms.
