@@ -220,7 +220,7 @@ it for yourself, fork it, and open pull requests.
 
 **Distributing needs our permission.** Publishing or sharing copies,
 releasing modified versions or ports, putting Fling inside another product,
-commercial use, or using the "Fling" name or logo all need written
+commercial use, or using the "Fling" name or branding all need written
 permission from the founders first —
 [open an issue](https://github.com/tatianathevisionary/fling/issues) to ask.
 
