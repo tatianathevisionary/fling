@@ -80,9 +80,9 @@ controls (active while the panel is open):
 
 | Key | Action |
 |---|---|
-| ⌘⇧C | Cast the current tab (system-wide) |
+| ⌘⇧C | Cast the current tab (system-wide, panel open or not) |
 | Space | Play / pause |
-| ← / → | Back / forward 30 seconds |
+| ⇧← / ⇧→ | Back / forward 30 seconds (plain ← / → too, until the TV is paired) |
 | ⌘. | Stop casting |
 
 **Resume where you left off** — when the page is mid-video, the cast row
@@ -110,13 +110,25 @@ HDMI-CEC.
 - **App launcher** — one click opens YouTube, Netflix, Prime Video, Disney+,
   Spotify, Plex, or Tubi on the TV.
 - **D-pad** — arrows, OK, Back, Home. Navigate anything.
+- **Mac keyboard as the remote** — while the panel is open, the keyboard
+  drives the TV: arrow keys (or W A S D with E = OK and Q = Back), Return =
+  OK, Delete = Back, Home, + / − for volume, Space = OK (play / pause while
+  casting). Hold an arrow to repeat. ⌘V types the clipboard text on the TV
+  and Esc closes the panel. Keys are left alone while you type in a panel
+  field or hold ⌘ / ⌃ / ⌥, and the ⌨ badge turns the keyboard remote off.
 - **Scroll to navigate** — two-finger scroll (or mouse wheel) anywhere over
   the open panel moves through the TV's rows and grids; horizontal scrolling
   moves sideways. Flick momentum is ignored so lists don't run away.
-- **Volume** — Vol−, Mute, Vol+ act instantly on the TV (the Cast page's
-  slider controls the cast stream instead).
+- **Volume** — when the TV reports its volume, a slider shows the TV's own
+  level (click the speaker to mute) and Fling steps the TV to where you drag
+  it. Otherwise Vol−, Mute, Vol+ act instantly on the TV. The cast page's
+  slider controls the cast stream instead.
 - **Type on TV** — put the TV's cursor in any text field (search, login),
-  type in the panel, hit return. The text lands on the TV in one shot.
+  click the keyboard button and type. By default the letters appear on the
+  TV as you type and Return runs it (search / OK). Right-click the button to
+  switch to **Send on Return**, which sends the text in one shot.
+- **Language** — English or Russian. It follows macOS; the Language row in
+  the panel or the right-click menu switches it.
 - **Voice search** — click the mic, speak, click again. Your Mac microphone
   streams to the TV's voice search — same as talking into the TV remote.
   macOS asks for microphone access the first time.
