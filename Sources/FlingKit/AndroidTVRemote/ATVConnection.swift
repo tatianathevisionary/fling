@@ -23,6 +23,9 @@ final class ATVFramedConnection: @unchecked Sendable {
     private let queue = DispatchQueue(label: "fling.atv.connection")
     private let lock = NSLock()
     private var buffer: [UInt8] = []
+    /// The TV speaks first, so once anything has arrived it accepted this
+    /// Mac's certificate; a TLS error after that is a dropped session.
+    private var receivedData = false
     private var startContinuation: CheckedContinuation<Void, Error>?
     private var timedOut = false
     /// "host:port", for log lines.
@@ -148,13 +151,20 @@ final class ATVFramedConnection: @unchecked Sendable {
     /// finishes its side of the handshake before the server has checked the
     /// client certificate, so `.ready` fires first and the TV's rejection (a
     /// bad_certificate alert, -9825) only arrives on the first read or write.
-    /// A TLS error here is therefore the same "the TV no longer trusts this
-    /// certificate" as one during `start()`; anything else (including a reset
-    /// mid-session) stays `connectionFailed`.
-    static func transferFailure(_ error: NWError) -> ATVError {
+    /// A TLS error before the TV has sent anything is therefore the same "the
+    /// TV no longer trusts this certificate" as one during `start()`. After
+    /// data has arrived the certificate was accepted, so any failure,
+    /// TLS included, is a dropped session (`connectionFailed`).
+    static func transferFailure(_ error: NWError, afterData: Bool) -> ATVError {
         let text = String(describing: error)
-        if case .tls = error { return .tlsHandshakeFailed(text) }
+        if case .tls = error, !afterData { return .tlsHandshakeFailed(text) }
         return .connectionFailed(text)
+    }
+
+    private var hasReceivedData: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return receivedData
     }
 
     private func resumeStart(_ result: Result<Void, Error>) {
@@ -171,7 +181,7 @@ final class ATVFramedConnection: @unchecked Sendable {
                             completion: .contentProcessed { [endpoint] error in
                 if let error {
                     ATVLog.shared.log("conn", "\(endpoint) send failed: \(error)")
-                    continuation.resume(throwing: Self.transferFailure(error))
+                    continuation.resume(throwing: Self.transferFailure(error, afterData: self.hasReceivedData))
                 } else {
                     continuation.resume()
                 }
@@ -199,6 +209,7 @@ final class ATVFramedConnection: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         buffer.append(contentsOf: chunk)
+        if !chunk.isEmpty { receivedData = true }
     }
 
     private func receiveChunk() async throws -> [UInt8] {
@@ -206,7 +217,7 @@ final class ATVFramedConnection: @unchecked Sendable {
             connection.receive(minimumIncompleteLength: 1, maximumLength: 65536) { [endpoint] data, _, isComplete, error in
                 if let error {
                     ATVLog.shared.log("conn", "\(endpoint) receive failed: \(error)")
-                    continuation.resume(throwing: Self.transferFailure(error))
+                    continuation.resume(throwing: Self.transferFailure(error, afterData: self.hasReceivedData))
                 } else if let data, !data.isEmpty {
                     continuation.resume(returning: [UInt8](data))
                 } else if isComplete {
@@ -249,7 +260,20 @@ func withATVDeadline<T: Sendable>(seconds: TimeInterval,
                                   onDeadline: (@Sendable () -> Void)? = nil,
                                   _ operation: @escaping @Sendable () async throws -> T) async throws -> T {
     let expired = ATVDeadlineFlag()
-    return try await withThrowingTaskGroup(of: T.self) { group in
+    // Cancelling the caller cancels the timer before it fires, so the deadline
+    // alone would never tear the transport down; the group would then wait on
+    // a read that may never return. Cancellation tears it down too.
+    return try await withTaskCancellationHandler {
+        try await deadlineGroup(seconds: seconds, expired: expired, onDeadline: onDeadline, operation)
+    } onCancel: {
+        onDeadline?()
+    }
+}
+
+private func deadlineGroup<T: Sendable>(seconds: TimeInterval, expired: ATVDeadlineFlag,
+                                        onDeadline: (@Sendable () -> Void)?,
+                                        _ operation: @escaping @Sendable () async throws -> T) async throws -> T {
+    try await withThrowingTaskGroup(of: T.self) { group in
         group.addTask { try await operation() }
         group.addTask {
             try await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))

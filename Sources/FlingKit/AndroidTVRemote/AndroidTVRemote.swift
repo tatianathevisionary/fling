@@ -106,7 +106,9 @@ public actor AndroidTVRemote {
 
     /// When this returns, the TV is displaying a 6-hex-character PIN.
     public func startPairing(host: String) async throws {
-        stopReconnecting()                 // a retry wait for the old pairing is pointless now
+        // A connect still running for the old pairing could otherwise fail
+        // after this pairing succeeds and drop the fresh mark.
+        inflightConnect?.task.cancel()
         await pairing?.cancel()
         let client = ATVPairingClient(clientName: clientName, store: store)
         pairing = client
@@ -143,15 +145,15 @@ public actor AndroidTVRemote {
         // A press while the connect waits to retry would land 2–12 s late.
         if waitingHost == host { throw ATVError.reconnecting }
         lastHost = host
-        if let inflight = inflightConnect, inflight.host == host {
-            return try await inflight.task.value
-        }
-        if let inflight = inflightConnect {
-            // A connect to a different host is settling; let it finish so two
-            // teardowns can't interleave. Its outcome is that caller's to
-            // handle, not ours. A retry wait for the other TV stops now.
+        // A connect to a different host is settling; let it finish so two
+        // teardowns can't interleave. Its outcome is that caller's to handle,
+        // not ours. Loop: while this call waited, another caller may have
+        // registered its own attempt.
+        while let inflight = inflightConnect {
+            if inflight.host == host { return try await inflight.task.value }
             inflight.task.cancel()
             _ = try? await inflight.task.value
+            if inflightConnect?.id == inflight.id { inflightConnect = nil }
         }
         let id = UUID()
         let task = Task { try await self.connectWithRetries(host: host) }
@@ -173,6 +175,22 @@ public actor AndroidTVRemote {
         return Date().timeIntervalSince(at) < refusalMemory
     }
 
+    /// Ends the session and any connect still in progress, so nothing from
+    /// the previous TV reaches the app once another TV is chosen.
+    public func disconnect() async {
+        inflightConnect?.task.cancel()
+        await remote.disconnect()
+    }
+
+    /// The router gave a paired TV a new address: the pairing follows it, and
+    /// whatever device later gets the old address isn't treated as paired.
+    public func movePairing(from old: String, to new: String) {
+        guard old != new, store.pairedHosts().contains(old) else { return }
+        store.recordPairedHost(new)
+        store.removePairedHost(old)
+        if droppedMarks.remove(old) != nil { droppedMarks.insert(new) }
+    }
+
     /// Ends a retry wait at once (another TV chosen, pairing started).
     public func stopReconnecting() {
         guard waitingHost != nil else { return }
@@ -188,6 +206,8 @@ public actor AndroidTVRemote {
             do {
                 try await remote.connect(host: host)
                 break
+            } catch where Task.isCancelled {
+                throw ATVError.superseded
             } catch ATVError.tlsHandshakeFailed(let detail) {
                 if Task.isCancelled { throw ATVError.superseded }
                 guard attempt < waits.count else {
