@@ -49,21 +49,20 @@ public struct DeviceMemory {
             return (devices, selected ?? devices.first)
         }
         var devices = found
-        var chosen = selected
-        if let sel = selected {
-            if let same = found.first(where: { $0.ip == sel.ip }) {
-                chosen = same
-            } else {
-                let renamed = found.filter {
-                    $0.name == sel.name && ($0.model.isEmpty || sel.model.isEmpty || $0.model == sel.model)
-                }
-                if renamed.count == 1 {
-                    chosen = renamed[0]
-                } else {
-                    devices.append(sel)
-                }
-            }
+        guard let sel = selected else { return (devices, devices.first) }
+        // Same address and same name: the same TV.
+        if let same = found.first(where: { $0.ip == sel.ip && $0.name == sel.name }) {
+            return (devices, same)
         }
-        return (devices, chosen ?? devices.first)
+        let renamed = found.filter {
+            $0.name == sel.name && ($0.model.isEmpty || sel.model.isEmpty || $0.model == sel.model)
+        }
+        if renamed.count == 1 { return (devices, renamed[0]) }
+        // Not seen this time: it stays chosen, shown offline. If another TV
+        // answers on its old address, that TV must not silently become the
+        // chosen one, so nothing is chosen until the user picks.
+        if found.contains(where: { $0.ip == sel.ip }) { return (devices, nil) }
+        devices.append(sel)
+        return (devices, sel)
     }
 }

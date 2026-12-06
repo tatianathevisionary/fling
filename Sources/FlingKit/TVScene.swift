@@ -68,10 +68,20 @@ public enum SceneStore {
     static let defaultsKey = "scenes"
     public static let maxNameLength = 60
 
+    /// Scenes are decoded one by one: one that can't be read (written by a
+    /// newer version, say) is skipped instead of taking every other scene
+    /// with it on the next save.
     public static func load(from store: UserDefaults = .standard) -> [TVScene] {
         guard let data = store.data(forKey: defaultsKey),
-              let scenes = try? JSONDecoder().decode([TVScene].self, from: data) else { return [] }
-        return scenes
+              let items = try? JSONDecoder().decode([Lenient].self, from: data) else { return [] }
+        return items.compactMap(\.scene)
+    }
+
+    private struct Lenient: Decodable {
+        let scene: TVScene?
+        init(from decoder: Decoder) throws {
+            scene = try? TVScene(from: decoder)
+        }
     }
 
     public static func save(_ scenes: [TVScene], to store: UserDefaults = .standard) {

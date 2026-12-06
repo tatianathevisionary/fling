@@ -20,7 +20,9 @@ public final class RemoteExtras: ObservableObject {
     /// How long an opened app gets to show up as the TV's foreground app.
     static let launchCheckTimeout: TimeInterval = 8
 
-    private var sleepHost: String?
+    /// The TV the sleep timer is for. Followed by name when the router gives
+    /// it a new address; choosing another TV cancels the timer.
+    private var sleepTV: DeviceInfo?
     private var sleepTask: Task<Void, Never>?
     private var sceneTask: Task<Void, Never>?
     private var launchGeneration = 0
@@ -32,8 +34,12 @@ public final class RemoteExtras: ObservableObject {
         self.scenes = SceneStore.load(from: store)
         // a timer set for one TV must not turn off another one
         deviceSink = state.$selectedDevice.removeDuplicates().sink { [weak self] device in
-            guard let self, self.sleepDeadline != nil, let host = self.sleepHost,
-                  device?.ip != host else { return }
+            guard let self, self.sleepDeadline != nil, let timerTV = self.sleepTV,
+                  device?.ip != timerTV.ip else { return }
+            if let device, device.name == timerTV.name {
+                self.sleepTV = device                     // the same TV at a new address
+                return
+            }
             self.setSleep(minutes: nil)
             self.state.lastError = "Sleep timer cancelled: another TV was selected."
         }
@@ -103,8 +109,9 @@ public final class RemoteExtras: ObservableObject {
         launchGeneration += 1
         let generation = launchGeneration
         let link = app.link ?? FavoriteApps.fallbackLink(forPackage: app.package)
-        await state.launchTVApp(TVApp(name: app.name, link: link, package: app.package))
-        guard state.lastError == nil else { return }          // the send itself failed
+        // A send that failed or was dropped (reconnecting, another TV chosen)
+        // says so itself or says nothing; it isn't the TV refusing the link.
+        guard await state.launchTVApp(TVApp(name: app.name, link: link, package: app.package)) else { return }
         await waitUntil(Self.launchCheckTimeout) { self.state.tvCurrentApp == app.package }
         guard generation == launchGeneration, !Task.isCancelled,
               state.tvCurrentApp != app.package else { return }
@@ -135,12 +142,19 @@ public final class RemoteExtras: ObservableObject {
         sleepTask = nil
         guard let minutes, minutes > 0 else {
             sleepDeadline = nil
-            sleepHost = nil
+            sleepTV = nil
+            return
+        }
+        // A timer needs its TV now, or it would fire on whichever is chosen later.
+        guard let tv = state.selectedDevice else {
+            sleepDeadline = nil
+            sleepTV = nil
+            state.lastError = TVConnectionText.noTV
             return
         }
         let deadline = Date().addingTimeInterval(TimeInterval(minutes) * 60)
         sleepDeadline = deadline
-        sleepHost = state.selectedDevice?.ip
+        sleepTV = tv
         sleepTask = Task { [weak self] in
             while !Task.isCancelled {
                 let left = deadline.timeIntervalSinceNow
@@ -151,7 +165,7 @@ public final class RemoteExtras: ObservableObject {
             }
             guard !Task.isCancelled, let self else { return }
             self.sleepDeadline = nil
-            self.sleepHost = nil
+            self.sleepTV = nil
             self.sleepTask = nil
             await self.turnOff()
         }
@@ -181,10 +195,12 @@ public final class RemoteExtras: ObservableObject {
         sceneTask?.cancel()
         sceneTask = nil
         runningScene = nil
+        state.cancelTVVolumeWalk()                    // a volume step in progress stops too
     }
 
     /// Runs the steps in order; a new scene replaces a running one.
     public func run(_ scene: TVScene) {
+        if sceneTask != nil { state.cancelTVVolumeWalk() }
         sceneTask?.cancel()
         runningScene = scene.name
         sceneTask = Task { [weak self] in
@@ -207,15 +223,25 @@ public final class RemoteExtras: ObservableObject {
 
     private func perform(_ scene: TVScene) async {
         if let want = scene.tv, state.selectedDevice?.name != want {
-            if let device = state.devices.first(where: { $0.name == want }) {
-                await state.select(device: device)
-                await pause(1)
-            } else {
-                state.lastError = "TV “\(want)” not found — the scene ran on the current TV."
+            guard let device = state.devices.first(where: { $0.name == want }) else {
+                // Running it on another TV could turn off the wrong one.
+                state.lastError = "Scene “\(scene.name)” didn't run: TV “\(want)” wasn't found."
+                return
             }
+            await state.select(device: device)
+            await pause(1)
+        }
+        // Every step goes to the TV the scene started on, never to one chosen meanwhile.
+        guard let host = state.selectedDevice?.ip else {
+            state.lastError = TVConnectionText.noTV
+            return
         }
         for step in scene.steps {
             if Task.isCancelled { return }
+            guard state.selectedDevice?.ip == host else {
+                state.lastError = "Scene “\(scene.name)” stopped: another TV was selected."
+                return
+            }
             switch step {
             case .wake:
                 let paired = state.tvPaired
@@ -238,6 +264,7 @@ public final class RemoteExtras: ObservableObject {
             case .sleepTimer(let m):
                 setSleep(minutes: m)
             case .volume(let pct):
+                if state.tvVolume == nil { await state.connectTV() }   // the TV reports it on connect
                 await waitUntil(6) { self.state.tvVolume != nil }
                 guard let v = state.tvVolume else {
                     state.lastError = "Scene “\(scene.name)”: the TV doesn't report its volume — step skipped."

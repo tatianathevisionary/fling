@@ -214,7 +214,22 @@ public final class AppState: ObservableObject {
         if let found, !found.isEmpty { scanned = true }
         let merged = DeviceMemory.merge(found: found, known: devices, selected: selectedDevice)
         guard !merged.devices.isEmpty else { return }
+        if let old = selectedDevice, let new = merged.selected, old.name == new.name, old.ip != new.ip {
+            await atv?.movePairing(from: old.ip, to: new.ip)
+            guard gen == interactionGeneration else { return }
+        }
         devices = merged.devices
+        if merged.selected == nil, selectedDevice != nil {
+            // Another TV answers on the chosen TV's old address: nothing is
+            // chosen until the user picks, and nothing from before carries over.
+            tvVolumeTask?.cancel()
+            tvVolume = nil
+            tvVolumeTarget = nil
+            tvIsOn = nil
+            tvCurrentApp = nil
+            await atv?.disconnect()
+            guard gen == interactionGeneration else { return }
+        }
         selectedDevice = merged.selected
         deviceMemory?.save(selected: selectedDevice, known: devices)
         refreshTVPaired()
@@ -280,15 +295,28 @@ public final class AppState: ObservableObject {
 
     public func select(device: DeviceInfo) async {
         interactionGeneration += 1
-        // A volume walk aimed at the previous TV must not press keys on this one.
-        tvVolumeTask?.cancel()
-        tvVolumeTask = nil
-        tvVolume = nil
-        tvVolumeTarget = nil
-        selectedDevice = device
+        let switching = device.ip != selectedDevice?.ip
+        // Cleared before the switch: a watcher may post a notice about it.
         lastError = nil
-        // A retry wait for the previous TV ends now; the choice survives a restart.
-        await atv?.stopReconnecting()
+        if switching {
+            // Nothing aimed at the previous TV may reach this one: its volume
+            // walk, a pending cast-volume command, a pairing in progress, the
+            // mic, and its session's state (power, foreground app, volume).
+            tvVolumeTask?.cancel()
+            tvVolumeTask = nil
+            volumeTask?.cancel()
+            volumeTask = nil
+            tvVolume = nil
+            tvVolumeTarget = nil
+            tvIsOn = nil
+            tvCurrentApp = nil
+            if tvVoiceActive { await endVoiceSearch() }
+            if case .idle = tvPairing {} else { await cancelTVPairing() }
+        }
+        selectedDevice = device
+        // The previous TV's session and any retry wait end now; the choice
+        // survives a restart.
+        if switching { await atv?.disconnect() }
         switchAdvisor.reset()
         suggestedDevice = nil
         deviceMemory?.save(selected: device, known: devices)
@@ -398,8 +426,23 @@ public final class AppState: ObservableObject {
         await sendATV { atv, host in try await atv.togglePower(host: host) }
     }
 
-    public func launchTVApp(_ app: TVApp) async {
+    /// True when the TV took the launch request.
+    @discardableResult
+    public func launchTVApp(_ app: TVApp) async -> Bool {
         await sendATV { atv, host in try await atv.launchApp(link: app.link, host: host) }
+    }
+
+    /// Opens the remote session without sending anything, so the TV reports
+    /// its state (power, foreground app, volume).
+    public func connectTV() async {
+        await sendATV { atv, host in try await atv.connect(host: host) }
+    }
+
+    /// Stops a volume walk in progress (a scene was stopped).
+    public func cancelTVVolumeWalk() {
+        tvVolumeTask?.cancel()
+        tvVolumeTask = nil
+        tvVolumeTarget = nil
     }
 
     public func pressTVKey(_ code: Int32) async {
@@ -512,16 +555,20 @@ public final class AppState: ObservableObject {
 
     /// Counterpart of `send` for the remote session: resolves the host, starts
     /// consuming the event stream, and routes failures into `lastError`.
-    private func sendATV(_ body: (AndroidTVRemote, String) async throws -> Void) async {
-        guard let atv else { return }
-        guard let host = selectedDevice?.ip else { lastError = TVConnectionText.noTV; return }
+    /// True when the command reached the TV.
+    @discardableResult
+    private func sendATV(_ body: (AndroidTVRemote, String) async throws -> Void) async -> Bool {
+        guard let atv else { return false }
+        guard let host = selectedDevice?.ip else { lastError = TVConnectionText.noTV; return false }
         watchATVEvents()
         do {
             try await body(atv, host)
             lastError = nil
             if !tvPaired { refreshTVPaired() }       // the TV still trusted us: mark restored
+            return true
         } catch {
             reportATVSessionError(error)
+            return false
         }
     }
 
