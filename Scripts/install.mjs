@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Installs Fling via `npx github:damionrashford/fling` (or bunx). Same flow
+// Installs Fling via `npx github:tatianathevisionary/fling` (or bunx). Same flow
 // as get-fling.sh: fetches carry no quarantine flag, so no Gatekeeper dance.
 import { execFileSync, execSync } from "node:child_process";
 import { existsSync, mkdirSync, rmSync, writeFileSync, chmodSync } from "node:fs";
 import { homedir } from "node:os";
 
-const RAW = "https://raw.githubusercontent.com/damionrashford/fling/main";
+const RAW = "https://raw.githubusercontent.com/tatianathevisionary/fling/main";
 // Overridable so the flow can be exercised without replacing a real install.
 const APP = process.env.FLING_INSTALL_DEST || "/Applications/Fling.app";
 const isRealInstall = !process.env.FLING_INSTALL_DEST;
