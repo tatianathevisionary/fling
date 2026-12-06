@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- License: Fling now uses its own license instead of the Boost Software
+  License 1.0. Anyone may view, build, run, fork, and contribute; distributing
+  copies, modified versions, or ports, commercial use, and use of the Fling
+  name need written permission from the founders. Earlier versions remain
+  under the Boost Software License 1.0.
+
 ### Fixed
 
 - TV remote: when the TV no longer trusts this Mac's certificate (TLS

@@ -24,7 +24,8 @@ power, apps, d-pad, volume, typing, voice search.
 [Casting](#casting) · [Controlling the TV](#controlling-the-tv) ·
 [Troubleshooting](#troubleshooting) · [Update / uninstall](#update--uninstall) ·
 [Compatibility](#compatibility) · [Privacy](#privacy) ·
-[Documentation](#documentation) · [Development](#development)
+[Documentation](#documentation) · [Development](#development) ·
+[Contributors](#contributors) · [License](#license)
 
 ## Install
 
@@ -208,3 +209,34 @@ swift build && swift test    # 299 tests
 `FLING_PREVIEW=hero` renders the screenshot above. The deeper story —
 architecture, the protocol implementation, the hardware-in-the-loop test
 driver — lives in [docs/](docs/).
+
+## Contributors
+
+**Founders**
+
+- [@damionrashford](https://github.com/damionrashford)
+- [@tatianathevisionary](https://github.com/tatianathevisionary)
+
+**Contributors**
+
+- [@orfixe](https://github.com/orfixe)
+
+Thank you to everyone who has contributed. Want to help? Open an issue or a
+pull request — see [License](#license) for the contribution terms.
+
+## License
+
+Copyright © 2026 Damion Rashford and Tatiana Pustovetova. All rights reserved except as
+granted in the [Fling License 1.0](LICENSE).
+
+**Contributions are open to everyone.** You can read the code, build and run
+it for yourself, fork it, and open pull requests.
+
+**Distributing needs our permission.** Publishing or sharing copies,
+releasing modified versions or ports, putting Fling inside another product,
+commercial use, or using the "Fling" name or branding all need written
+permission from the founders first —
+[open an issue](https://github.com/tatianathevisionary/fling/issues) to ask.
+
+Versions published before this change were released under the Boost Software
+License 1.0, and copies obtained then keep those terms.
