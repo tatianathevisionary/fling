@@ -68,6 +68,7 @@ func tr<S: StringProtocol>(_ s: S) -> String {
 
 private enum RU {
     static let exact: [String: String] = [
+        "Allow ⌘⇧C in other apps…": "Разрешить ⌘⇧C в других приложениях…",
         "Space": "Пробел",
         // panel
         "Fling needs permission": "Fling нужно разрешение",

@@ -52,6 +52,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- ⌘⇧C from other apps did nothing unless Fling happened to be allowed under
+  Privacy & Security › Accessibility, which macOS requires before it passes
+  other apps' keystrokes on. The panel and the right-click menu now offer
+  **Allow ⌘⇧C in other apps…**, it works as soon as it's allowed, and it
+  works on any keyboard layout.
 - TV remote: when the TV no longer trusts this Mac's certificate (TLS
   alert such as -9825 arriving after the handshake), the panel now says so
   and offers to pair again instead of "Couldn't reach the TV" (#6).
