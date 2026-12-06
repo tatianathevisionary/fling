@@ -15,7 +15,7 @@ import FlingKit
 ///
 /// Fling is a menu-bar (accessory) app, so macOS keeps the keyboard on the
 /// frontmost app even with the panel open. When the keys can do something
-/// (paired, or casting) the app is activated while the panel is shown and
+/// (a TV is selected, or a cast is running) the app is activated while the panel is shown and
 /// handed back when it closes; Esc closes the panel. While Fling is active the
 /// global ⌘⇧C monitor never fires (it only sees other apps' events), so ⌘⇧C
 /// and ⌘. are handled here too.
@@ -121,9 +121,12 @@ final class KeyRemote {
         for o in observers { NotificationCenter.default.removeObserver(o) }
     }
 
-    /// Unpaired and not casting, the keys do nothing, so the panel leaves the
-    /// keyboard with the app the user is in.
-    private var keysDoSomething: Bool { state.tvPaired || state.panel == .casting }
+    /// With no TV and nothing casting the keys do nothing, so the panel leaves
+    /// the keyboard with the app the user is in. An unpaired TV still counts:
+    /// a key either reaches it or the panel says to pair.
+    private var keysDoSomething: Bool {
+        state.tvPaired || state.panel == .casting || state.selectedDevice != nil
+    }
 
     private func panelShown(_ shown: NSPopover?) {
         if let shown { popover = shown }
@@ -191,14 +194,16 @@ final class KeyRemote {
         case .tvKey(let code):
             RemoteKeyFlash.post(code)
             Task { await state.pressTVKey(code) }
+        case .tvKeyUnpaired(let code):
+            // Nothing is sent into the void: one try if the TV may still trust
+            // this Mac, otherwise the panel says (once) to pair.
+            Task { await state.pressTVKeyUnpaired(code) }
         case .seek(let forward):
             Task { await state.seek(by: forward ? AppState.seekStep : -AppState.seekStep) }
         case .playPause:
             Task { await state.togglePlayPause() }
         case .swallow:
             break
-        case .ignore:
-            return false
         }
         return true
     }

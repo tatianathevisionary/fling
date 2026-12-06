@@ -134,7 +134,7 @@ final class AppStateTests: XCTestCase {
         state.applyTVRemote(paired: true, isOn: true, currentApp: nil)
         state.reportATVSessionError(ATVError.tlsHandshakeFailed("-9825"))
         XCTAssertFalse(state.tvPaired)
-        XCTAssertEqual(state.lastError, "The TV no longer trusts this Mac — run TV power setup again.")
+        XCTAssertEqual(state.lastError, TVConnectionText.forgotten)
     }
 
     func test_other_session_errors_keep_remote_paired() {

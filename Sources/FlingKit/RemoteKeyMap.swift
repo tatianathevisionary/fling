@@ -7,12 +7,13 @@ public enum RemoteKeyMap {
 
     public enum Action: Equatable, Sendable {
         case tvKey(Int32)
+        /// Not paired: AppState tries once if the TV may still trust this Mac,
+        /// otherwise tells the user to pair.
+        case tvKeyUnpaired(Int32)
         case seek(forward: Bool)
         case playPause
         /// Consumed and dropped: a held key that must not repeat.
         case swallow
-        /// Not ours: the event goes on to the panel.
-        case ignore
     }
 
     /// Held arrows and volume keys repeat on the TV. Everything else fires
@@ -26,24 +27,25 @@ public enum RemoteKeyMap {
         if casting && shift && horizontal {
             return isRepeat ? .swallow : .seek(forward: key == .right)
         }
-        if paired {
-            switch key {
-            case .up: return .tvKey(ATVKeyCode.dpadUp)
-            case .down: return .tvKey(ATVKeyCode.dpadDown)
-            case .left: return .tvKey(ATVKeyCode.dpadLeft)
-            case .right: return .tvKey(ATVKeyCode.dpadRight)
-            case .ok: return .tvKey(ATVKeyCode.dpadCenter)
-            case .back: return .tvKey(ATVKeyCode.back)
-            case .home: return .tvKey(ATVKeyCode.home)
-            case .volumeUp: return .tvKey(ATVKeyCode.volumeUp)
-            case .volumeDown: return .tvKey(ATVKeyCode.volumeDown)
-            case .space: return casting ? .playPause : .tvKey(ATVKeyCode.dpadCenter)
-            }
+        if key == .space && casting { return .playPause }
+        if paired { return .tvKey(code(for: key)) }
+        if casting && horizontal {   // no remote yet: ← / → drive the cast instead
+            return isRepeat ? .swallow : .seek(forward: key == .right)
         }
-        if casting {   // no remote yet: the keys drive the cast instead
-            if horizontal { return isRepeat ? .swallow : .seek(forward: key == .right) }
-            if key == .space { return .playPause }
+        return .tvKeyUnpaired(code(for: key))
+    }
+
+    static func code(for key: Key) -> Int32 {
+        switch key {
+        case .up: return ATVKeyCode.dpadUp
+        case .down: return ATVKeyCode.dpadDown
+        case .left: return ATVKeyCode.dpadLeft
+        case .right: return ATVKeyCode.dpadRight
+        case .ok, .space: return ATVKeyCode.dpadCenter
+        case .back: return ATVKeyCode.back
+        case .home: return ATVKeyCode.home
+        case .volumeUp: return ATVKeyCode.volumeUp
+        case .volumeDown: return ATVKeyCode.volumeDown
         }
-        return .ignore
     }
 }

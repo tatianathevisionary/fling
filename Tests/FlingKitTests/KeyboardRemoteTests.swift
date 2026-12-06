@@ -45,10 +45,14 @@ final class RemoteKeyMapTests: XCTestCase {
         XCTAssertEqual(act(.right, isRepeat: true, casting: true), .swallow)
     }
 
-    func test_unpaired_and_idle_keys_pass_through() {
-        XCTAssertEqual(act(.up), .ignore)
-        XCTAssertEqual(act(.ok), .ignore)
-        XCTAssertEqual(act(.up, casting: true), .ignore)
+    /// Unpaired, keys go to AppState, which tries once if the TV may still
+    /// trust this Mac and otherwise says to pair (never sent blindly).
+    func test_unpaired_keys_take_the_unpaired_path() {
+        XCTAssertEqual(act(.up), .tvKeyUnpaired(ATVKeyCode.dpadUp))
+        XCTAssertEqual(act(.space), .tvKeyUnpaired(ATVKeyCode.dpadCenter))
+        XCTAssertEqual(act(.up, casting: true), .tvKeyUnpaired(ATVKeyCode.dpadUp))
+        XCTAssertEqual(act(.up, isRepeat: true), .tvKeyUnpaired(ATVKeyCode.dpadUp))
+        XCTAssertEqual(act(.home, isRepeat: true), .swallow)
     }
 }
 
