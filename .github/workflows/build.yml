@@ -25,5 +25,7 @@ jobs:
         run: swift build
       - name: Test (no TV, no browsers, no network)
         run: swift test
+      - name: Docs agree with the code
+        run: ./Scripts/check-docs.sh
       - name: Universal release build
         run: swift build -c release --arch arm64 --arch x86_64

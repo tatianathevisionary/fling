@@ -7,6 +7,7 @@ swift build                  # debug build
 swift test                   # full suite — no TV, no browsers, no network
 ./Scripts/bundle.sh          # signed .app in build/
 ./Scripts/publish-bin.sh     # refresh bin/Fling (what the installers serve)
+./Scripts/check-docs.sh      # fails when README, CHANGELOG or docs disagree with the code
 ```
 
 Signing identity comes from the untracked `Scripts/signing-identity.local`;
