@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- TV remote: when the TV no longer trusts this Mac's certificate (TLS
+  alert such as -9825 arriving after the handshake), the panel now says so
+  and offers Set Up TV Power… instead of "Couldn't reach the TV" (#6).
+
 ## [1.0.0] - 2026-08-29
 
 ### Added

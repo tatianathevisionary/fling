@@ -34,6 +34,32 @@ final class AndroidTVStartFailureTests: XCTestCase {
         }
         XCTAssertEqual(detail, String(describing: error))
     }
+
+    func test_tls_alert_after_ready_maps_to_tlsHandshakeFailed() {
+        // errSSLPeerBadCert (-9825): under TLS 1.3 the TV's bad_certificate
+        // alert lands on the first read/write after `.ready` (issue #6).
+        let error = NWError.tls(-9825)
+        guard case .tlsHandshakeFailed(let detail) = ATVFramedConnection.transferFailure(error) else {
+            return XCTFail("expected tlsHandshakeFailed")
+        }
+        XCTAssertTrue(detail.contains("9825"), detail)
+    }
+
+    func test_reset_mid_session_stays_connectionFailed() {
+        // A reset on an established session is not a certificate rejection.
+        let error = NWError.posix(.ECONNRESET)
+        guard case .connectionFailed(let detail) = ATVFramedConnection.transferFailure(error) else {
+            return XCTFail("expected connectionFailed")
+        }
+        XCTAssertEqual(detail, String(describing: error))
+    }
+
+    func test_tls_alert_after_ready_does_not_retry_without_voice() {
+        let error = ATVFramedConnection.transferFailure(NWError.tls(-9825))
+        XCTAssertFalse(ATVRemoteClient.shouldRetryWithoutVoice(after: error,
+                                                               voiceRequested: true,
+                                                               tlsEstablished: true))
+    }
 }
 
 final class AndroidTVVoiceRetryTests: XCTestCase {

@@ -372,7 +372,7 @@ public final class AppState: ObservableObject {
         do {
             try await atv.beginVoice(host: host)
         } catch {
-            lastError = Self.atvMessage(error)
+            reportATVSessionError(error)
             return
         }
         let capture = VoiceCapture()
@@ -426,8 +426,19 @@ public final class AppState: ObservableObject {
             try await body(atv, host)
             lastError = nil
         } catch {
-            lastError = Self.atvMessage(error)
+            reportATVSessionError(error)
         }
+    }
+
+    /// A remote-session failure. When the TV has stopped trusting this Mac's
+    /// certificate the message says to run TV power setup again, so the
+    /// remote must stop presenting as paired or the setup button never
+    /// appears. The stored pairing is kept: a successful re-pair overwrites
+    /// it, and the next `refreshTVPaired` restores the remote if this was a
+    /// one-off.
+    func reportATVSessionError(_ error: Error) {
+        lastError = Self.atvMessage(error)
+        if case ATVError.tlsHandshakeFailed = error { tvPaired = false }
     }
 
     /// The TV pushes power flips over the open session; without this the row
