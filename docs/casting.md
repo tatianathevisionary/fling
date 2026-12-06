@@ -50,7 +50,8 @@ a resume exists, and a page the classifier rejected but the probe made
 castable gets an enabled row (the panel state consults the planner, not the
 raw classification). A cast in flight disables the row ("Casting…") — yt-dlp
 extraction can take 10+ seconds and a second click would kill the loading
-session.
+session. ⌘⇧C plans without the probe (`media: nil`): it casts the tab's
+address from the start.
 
 ## catt specifics worth knowing
 
@@ -63,13 +64,15 @@ session.
   30 s); a hung helper is SIGTERM/SIGKILLed and reported distinctly.
 - **Wake** has no cast-protocol power command: launching any receiver app
   fires HDMI-CEC "One Touch Play". The launch ack is ignored (it routinely
-  outlives pychromecast's wait) and the follow-up `stop` is retried with
-  backoff until the TV answers — confirmation, not a guessed sleep.
+  outlives pychromecast's wait) and the follow-up `stop` is retried every
+  0.5 s for up to 8 s; the first answer confirms the TV is up, and no answer
+  in that time is reported as an error.
 
 ## Volume, twice
 
 The cast-page slider sets the *stream* volume through catt (debounced 180 ms
 — slider drags emit an event per pixel and each would spawn a subprocess).
 The TV-section Vol−/Mute/Vol+ pills send raw keycodes over the remote
-session: instant, and they work outside cast sessions. Paired-and-idle shows
-only the pills; two volume controls at once read as a mistake.
+session: instant, and they work outside cast sessions. When the TV reports
+its own volume, a slider for it replaces the pills. Paired-and-idle shows
+only that TV control; two volume controls at once read as a mistake.

@@ -26,8 +26,10 @@ documented macOS behavior, not a bypass of anything.
 ## The trade-offs, honestly
 
 - **Permission prompts return after updates.** macOS keys Automation and
-  Microphone consent to the code signature; every ad-hoc build is a new
-  signature. One approval per update is the cost of shipping unsigned.
+  Microphone consent, and access to the remote's private key in the
+  keychain, to the code signature; every ad-hoc build is a new signature.
+  One approval per update (for the key, your Mac password and **Always
+  Allow**) is the cost of shipping unsigned.
 - **No auto-update.** Re-running the one-liner *is* the update mechanism.
 - **The clean fix exists**: an Apple Developer Program membership
   (Developer ID + notarization) would give double-clickable downloads,
@@ -47,7 +49,7 @@ push.
 
 ## What never ships
 
-`Scripts/signing-identity.local` (personal identity), `docs-archive`, build
-products, and all local tooling directories are gitignored. The committed
+`Scripts/signing-identity.local` (personal identity), build products, and
+all local tooling directories are gitignored. The committed
 binary is scrubbed by construction: ad-hoc signatures embed no certificate
 identity.

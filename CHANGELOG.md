@@ -11,10 +11,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Mac keyboard as the TV remote while the panel is open: arrows or W A S D,
   Return, Delete, Home, + / − volume, Space, ⌘V to type the clipboard on the
-  TV, Esc to close the panel (#3).
+  TV, Esc to close the panel. Before pairing, a key either reaches a TV that
+  still trusts this Mac or the panel says to pair (#3, #5).
 - A slider for the TV's own volume when the TV reports it (#3).
 - Russian alongside English, switched from the panel or the right-click
   menu (#3).
+- Remote pages under the app grid: Arrows (the d-pad), Touchpad (drag for
+  arrows, click = OK, right-click = Back, middle-click = Home), Numbers
+  (digits, channel ±, Input, Guide, Info, Settings; the Mac's digit keys
+  type digits while it is open) and Media (previous / rewind / play-pause /
+  fast-forward / next, stop, subtitles, audio track, colour buttons). The
+  choice is remembered (#4).
+- Favourite apps per TV: right-click a chip to move, rename or remove it;
+  "+" adds the app open on the TV, a catalog app or a package, or restores
+  the default set. Apps without a known app link are marked, and when the
+  TV doesn't open one the panel says so (#4).
+- Scenes: named steps (turn on, open an app, TV volume, a remote button,
+  wait, sleep timer, turn off, optionally "switch to this TV first") with an
+  editor window; run them from the remote's "⋯" menu or the menu-bar icon's
+  right-click menu (#4).
+- Sleep timer (15 min – 2 h) with a "the TV turns off in N min" strip, and
+  explicit Turn on / Turn off using the one-way WAKEUP / SLEEP keys (#4).
+- The chosen TV and the known TVs survive a restart; a failed TV search
+  keeps them, a chosen TV missing from a search stays chosen (shown
+  offline), and a TV the router moved is followed with its pairing (#5).
 
 ### Changed
 
@@ -25,48 +45,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   menu (#3).
 - The footer dot is a real reachability check (green / red / grey), and when
   the TV in use is offline while another known TV answers, the footer offers
-  a one-click switch.
-- **Set Up TV Power…** is now **Pair with TV**.
+  a one-click switch (#5).
+- **Set Up TV Power…** is now **Pair with TV** (#5).
+- The remote's errors are in plain words (raw network / certificate details
+  go to `~/Library/Logs/Fling.log`); errors are red, progress notes grey (#5).
 
 ### Fixed
 
 - TV remote: when the TV no longer trusts this Mac's certificate (TLS
   alert such as -9825 arriving after the handshake), the panel now says so
   and offers to pair again instead of "Couldn't reach the TV" (#6).
-- Install: the one-line installers and the README pointed at a repository
-  address that no longer exists, so installing and updating failed. They now
-  use tatianathevisionary/fling.
 - A paired TV that refuses the remote's TLS handshake (common right after it
   wakes up or restarts) is retried after 2, 4 and 6 s before Fling decides the
   TV forgot this Mac; no second round for a TV that refused in the last
   minute. Presses during the wait are dropped instead of arriving late, and
-  choosing another TV or starting a pairing stops the wait.
+  choosing another TV or starting a pairing stops the wait (#5).
 - When the TV really has forgotten this Mac, the pairing mark is dropped and
   the panel shows **Pair with TV** with a plain explanation; if the TV turns
-  out to trust the Mac after all, the next successful connect restores it.
-- The remote's errors are in plain words (raw network / certificate details
-  go to `~/Library/Logs/Fling.log`); errors are red, progress notes grey.
-- The chosen TV and the known TVs survive a restart; a failed TV search keeps
-  them, and a chosen TV missing from a search stays chosen (shown offline).
-- Mac-keyboard remote keys are no longer sent while the remote is unpaired;
-  the panel says once to pair.
-
-- Remote pages under the app grid — Arrows (the d-pad), Touchpad (drag for
-  arrows, click = OK, right-click = Back, middle-click = Home), Numbers
-  (digits, channel ±, Input, Guide, Info, Settings; the Mac's digit keys
-  type digits while it is open) and Media (previous / rewind / play-pause /
-  fast-forward / next, stop, subtitles, audio track, colour buttons). The
-  choice is remembered.
-- Favourite apps per TV: right-click a chip to move, rename or remove it;
-  "+" adds the app open on the TV, a catalog app or a package, or restores
-  the default set. Apps without a known app link are marked, and when the
-  TV doesn't open one the panel says so.
-- Scenes — named steps (turn on, open an app, TV volume, a remote button,
-  wait, sleep timer, turn off, optionally "switch to this TV first") with an
-  editor window; run them from the remote's "⋯" menu or the menu-bar icon's
-  right-click menu.
-- Sleep timer (15 min – 2 h) with a "the TV turns off in N min" strip, and
-  explicit Turn on / Turn off using the one-way WAKEUP / SLEEP keys.
+  out to trust the Mac after all, the next successful connect restores
+  it (#5).
+- Switching TVs no longer shows the previous TV's power state, foreground
+  app or volume, and nothing aimed at the previous TV (a volume change, a
+  pairing in progress, voice search) reaches the new one.
+- Install: the one-line installers and the README pointed at a repository
+  address that no longer exists, so installing and updating failed. They now
+  use tatianathevisionary/fling (#13).
 
 ## [1.0.0] - 2026-08-29
 

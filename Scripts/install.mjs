@@ -50,9 +50,9 @@ if (!existsSync(cattPath) && !onPath("catt")) {
 if (isRealInstall) {
   console.log("==> Launching Fling");
   run("open", [APP]);
-  console.log("\nDone — Fling is the cast icon in the menu bar.");
+  console.log("\nDone — Fling is the TV icon in the menu bar.");
   console.log("First run: approve the permission prompts, then use");
-  console.log("'Set Up TV Power…' and type the code the TV shows.");
+  console.log("'Pair with TV' and type the code the TV shows.");
 } else {
   console.log("Done (test destination, not launched).");
 }

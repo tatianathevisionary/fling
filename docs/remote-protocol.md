@@ -100,16 +100,20 @@ injects silence.
   minute. While a retry waits, new commands throw `reconnecting`, and the
   command that waited throws `commandDropped` — presses are dropped, never
   delivered seconds late. Choosing another TV or starting a pairing stops
-  the wait (`superseded`). A dropped mark gets one later attempt; if the TV
-  accepts the certificate after all, the mark is restored.
+  the wait (`superseded`). A dropped mark still gets an attempt when a key is
+  pressed, at most once a minute while Fling runs (it isn't kept across a
+  restart); if the TV accepts the certificate after all, the mark is
+  restored. A TLS error counts as a refusal only before the TV has sent
+  anything; once it has spoken, the certificate was accepted and a TLS error
+  is a dropped session.
 
 ## Diagnostics
 
 Every session writes to `~/Library/Logs/Fling.log`:
 
 ```
-2026-08-30T00:24:35.412Z [remote] connect 192.168.1.73:6466 requesting features=0x26f
-2026-08-30T00:24:35.598Z [conn] 192.168.1.73:6466 tls established
+2026-08-30T00:24:35.412Z [remote] connect 192.0.2.10:6466 requesting features=0x26f
+2026-08-30T00:24:35.598Z [conn] 192.0.2.10:6466 tls established
 2026-08-30T00:24:35.601Z [remote] recv RemoteConfigure code1=0x27f; send reply active=0x26f
 2026-08-30T00:24:35.610Z [remote] handshake complete active=0x26f isOn=true
 ```

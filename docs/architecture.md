@@ -45,7 +45,9 @@ property the UI renders and every user action lives here. Its rules:
 - **Known TVs persist.** `DeviceMemory` keeps the chosen and known TVs in
   UserDefaults. A failed or partial scan never swaps the chosen TV for
   another one; a TV that moved to a new address is followed only when its
-  name is unique. `TVReachability` knocks on the Cast / remote ports for the
+  name is unique, and the pairing moves with it. Another TV answering on the
+chosen TV's old address is never taken for it. `TVReachability` knocks on
+the Cast, remote and ADB ports for the
   footer's online dot, and `SwitchAdvisor` offers another answering TV when
   the chosen one misses two checks in a row.
 
@@ -85,7 +87,8 @@ sees a small facade (`connect`, `pressKey`, `launchApp`, `sendText`,
 
 One panel, one screen (no tabs): the cast section flows into the "On the TV"
 section, with housekeeping and the device footer as fixed chrome — the
-footer is the last row in every state. `MenuRow`/`KeyButton`/`KeyPill` are
+footer is the last row in every state except the setup and permission
+screens. `MenuRow`/`KeyButton`/`KeyPill` are
 the row/key primitives. The scroll-to-navigate gesture is an
 `NSEvent` local monitor (`ScrollRemote`) feeding a pure, unit-tested
 accumulator (`ScrollNav`) that discretizes trackpad deltas into d-pad steps;
