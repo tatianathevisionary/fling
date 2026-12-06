@@ -98,6 +98,12 @@ below are what apply; this summary is not part of them.
    d. agree that submitting a Contribution does not give you any right to
       Distribute the Software.
 
+   A contributor may also agree to these terms in writing outside GitHub,
+   for example by email or message to the Founders. That agreement may
+   cover Contributions made before this license took effect, in which case
+   those Contributions are governed by this license from the date of the
+   agreement.
+
 
 6. Trademarks
 
@@ -130,7 +136,8 @@ below are what apply; this summary is not part of them.
    Versions of the Software published before this license took effect were
    released under the Boost Software License 1.0. Copies of those earlier
    versions obtained at that time remain under that license. This license
-   applies to every later version.
+   applies to every later version, including Contributions made earlier
+   whose contributors have agreed to it as described in section 5.
 
 
 10. No warranty
