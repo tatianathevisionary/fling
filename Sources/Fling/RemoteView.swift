@@ -20,8 +20,9 @@ struct RemoteView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if showBadge && !state.tvPaired && state.panel == .casting {
-                keyboardBadge   // no TV header yet — sit quietly at the top
+            // No TV header yet, but the keys are still captured: show it, so it can be turned off.
+            if showBadge && !state.tvPaired && (state.panel == .casting || state.selectedDevice != nil) {
+                keyboardBadge   // sit quietly at the top
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .padding(.horizontal, 14).padding(.top, 8)
             }
@@ -43,6 +44,14 @@ struct RemoteView: View {
                         .padding(.horizontal, 14).padding(.bottom, 7)
                 }
             }
+        }
+        // Text typed for one TV must not be deleted from, or entered on, another.
+        .onChange(of: state.tvPaired) { _, paired in
+            if !paired { showTypeField = false; resetTyping() }
+        }
+        .onChange(of: state.selectedDevice) { _, _ in
+            showTypeField = false
+            resetTyping()
         }
     }
 
@@ -308,12 +317,6 @@ struct RemoteView: View {
             }
         }
         .padding(.horizontal, 14).padding(.top, 4).padding(.bottom, 9)
-        .onChange(of: state.tvPaired) { _, paired in
-            if !paired {
-                showTypeField = false
-                resetTyping()
-            }
-        }
     }
 
     private func smallIcon(_ symbol: String, tint: Color = .primary, help: String,

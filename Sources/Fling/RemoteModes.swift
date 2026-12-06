@@ -152,6 +152,9 @@ private struct TouchpadSurface: NSViewRepresentable {
 
     func updateNSView(_ v: PadView, context: Context) {
         v.onKey = onKey; v.onFinger = onFinger
+        // The page is only faded out when another one is shown; its cursor
+        // area is AppKit's and would still show the hand over that page.
+        v.window?.invalidateCursorRects(for: v)
     }
 
     final class PadView: NSView {
@@ -166,7 +169,10 @@ private struct TouchpadSurface: NSViewRepresentable {
         override var isFlipped: Bool { true }                 // y grows downwards, like SwiftUI
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
-        override func resetCursorRects() { addCursorRect(bounds, cursor: start == nil ? .openHand : .closedHand) }
+        override func resetCursorRects() {
+            guard RemoteMode.current == .touch else { return }
+            addCursorRect(bounds, cursor: start == nil ? .openHand : .closedHand)
+        }
 
         private func point(_ e: NSEvent) -> CGPoint { convert(e.locationInWindow, from: nil) }
 

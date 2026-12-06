@@ -21,8 +21,8 @@ enum SceneEditorWindow {
                          styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         w.title = tr("Fling — scene")
         w.isReleasedWhenClosed = false
-        w.contentViewController = NSHostingController(rootView: SceneEditorView(
-            extras: extras, scene: start, isNew: isNew, close: { [weak w] in w?.close() }))
+        w.contentViewController = NSHostingController(rootView: LanguageRoot(content: SceneEditorView(
+            extras: extras, scene: start, isNew: isNew, close: { [weak w] in w?.close() })))
         w.setContentSize(NSSize(width: 460, height: 500))
         w.center()
         window = w
@@ -137,6 +137,8 @@ private struct SceneEditorView: View {
 
     private func stepText(_ st: SceneStep) -> String {
         let (head, tail) = st.parts
+        // App names are data; only the fixed parts (key titles, "5 s", "15 min") translate.
+        if case .app = st { return tr(head) + (tail ?? "") }
         return tr(head) + (tail.map { tr($0) } ?? "")
     }
 

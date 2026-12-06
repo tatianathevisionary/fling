@@ -50,7 +50,9 @@ struct ContextMenuBuilder {
             return item
         }))
 
-        if state.selectedDevice != nil {
+        // Scenes and the sleep timer act over the remote, so only once paired
+        // (as in the panel); unpaired, a timer would never turn the TV off.
+        if state.tvPaired {
             menu.addItem(.separator())
             remoteItems().forEach { menu.addItem($0) }
         }
@@ -78,7 +80,7 @@ struct ContextMenuBuilder {
         if scenes.isEmpty { scenes.append(action("No scenes yet", enabled: false) {}) }
         if let running = extras.runningScene {
             scenes.append(.separator())
-            scenes.append(action(tr("Stop the scene: ") + running) { extras.stopScene() })
+            scenes.append(verbatim(tr("Stop the scene: ") + running) { extras.stopScene() })
         }
         scenes.append(.separator())
         scenes.append(action("New scene…") { SceneEditorWindow.open(extras, scene: nil) })

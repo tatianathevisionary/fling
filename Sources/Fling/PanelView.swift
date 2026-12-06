@@ -182,10 +182,11 @@ struct PanelView: View {
             MenuRow(title: state.status.isPlaying ? "Pause" : "Play", shortcut: "Space") {
                 Task { await state.togglePlayPause() }
             }
-            MenuRow(title: "Back \(AppState.seekStep)s", shortcut: "←") {
+            // Once paired, plain arrows move on the TV and seeking is ⇧← / ⇧→.
+            MenuRow(title: "Back \(AppState.seekStep)s", shortcut: state.tvPaired ? "⇧←" : "←") {
                 Task { await state.seek(by: -AppState.seekStep) }
             }
-            MenuRow(title: "Forward \(AppState.seekStep)s", shortcut: "→") {
+            MenuRow(title: "Forward \(AppState.seekStep)s", shortcut: state.tvPaired ? "⇧→" : "→") {
                 Task { await state.seek(by: AppState.seekStep) }
             }
 
