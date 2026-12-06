@@ -6,6 +6,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var shortcuts: GlobalShortcuts?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Start watching app switches before the panel first takes the keyboard.
+        _ = FrontmostAppTracker.shared
         let catt = CattClient.resolveExecutable().map {
             CattClient(executable: $0, runner: SystemProcessRunner())
         }

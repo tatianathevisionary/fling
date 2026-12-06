@@ -15,7 +15,45 @@ public struct WorkspaceAppsReader: RunningAppsReading {
     }
 
     public func frontmostBundleID() -> String? {
-        NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        FrontmostAppTracker.shared.frontmostBundleID()
+    }
+}
+
+/// The app the user is in, looking through Fling itself. Fling becomes the
+/// active app while its panel holds the keyboard; the browser resolver must
+/// still see the browser the user came from.
+public final class FrontmostAppTracker: @unchecked Sendable {
+    public static let shared = FrontmostAppTracker()
+
+    private let lock = NSLock()
+    private let own = Bundle.main.bundleIdentifier
+    private var lastOther: String?
+    private var observer: NSObjectProtocol?
+
+    private init() {
+        lastOther = Self.pick(current: NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
+                              own: own, lastOther: nil)
+        observer = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: nil
+        ) { [weak self] note in
+            let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            self?.activated(app?.bundleIdentifier)
+        }
+    }
+
+    private func activated(_ bundleID: String?) {
+        lock.withLock { lastOther = Self.pick(current: bundleID, own: own, lastOther: lastOther) }
+    }
+
+    public func frontmostBundleID() -> String? {
+        let current = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        return lock.withLock { Self.pick(current: current, own: own, lastOther: lastOther) }
+    }
+
+    /// The current app, unless it is Fling: then the last other app.
+    static func pick(current: String?, own: String?, lastOther: String?) -> String? {
+        guard let current else { return lastOther }
+        return current == own ? lastOther : current
     }
 }
 

@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Mac keyboard as the TV remote while the panel is open: arrows or W A S D,
+  Return, Delete, Home, + / − volume, Space, ⌘V to type the clipboard on the
+  TV, Esc to close the panel (#3).
+- A slider for the TV's own volume when the TV reports it (#3).
+- Russian alongside English, switched from the panel or the right-click
+  menu (#3).
+
+### Changed
+
+- While the TV is paired, ← / → move on the TV; seeking a cast moved to
+  ⇧← / ⇧→ (#3).
+- Typing on the TV is behind a keyboard button and shows letters on the TV
+  as you type; Send on Return is still available from its right-click
+  menu (#3).
+
 ### Fixed
 
 - TV remote: when the TV no longer trusts this Mac's certificate (TLS
