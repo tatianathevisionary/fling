@@ -31,14 +31,14 @@ power, apps, d-pad, volume, typing, voice search.
 Paste in Terminal:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/damionrashford/fling/main/Scripts/get-fling.sh
+curl -fsSLO https://raw.githubusercontent.com/tatianathevisionary/fling/main/Scripts/get-fling.sh
 bash get-fling.sh
 ```
 
 Or, if you have Node or Bun installed, one command:
 
 ```sh
-npx github:damionrashford/fling
+npx github:tatianathevisionary/fling
 ```
 
 Either way it pulls the universal binary straight from this repo, assembles
