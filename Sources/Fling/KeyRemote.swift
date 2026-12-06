@@ -98,7 +98,7 @@ final class KeyRemote {
                 if enabled, let popover = self.popover, popover.isShown, !NSApp.isActive,
                    self.keysDoSomething {
                     self.activatedByUs = true
-                    NSApp.activate()
+                    Self.takeKeyboard()
                 }
                 self.updateCapture()
             }
@@ -130,7 +130,15 @@ final class KeyRemote {
         defer { updateCapture() }
         guard KeyCapture.shared.enabled, !NSApp.isActive, keysDoSomething else { return }
         activatedByUs = true
-        NSApp.activate()
+        Self.takeKeyboard()
+    }
+
+    /// `NSApp.activate()` is cooperative: it doesn't take focus from the app
+    /// the user is in, so the panel would never get the keyboard. The forcing
+    /// call is deprecated only as of macOS 27 and still activates.
+    @available(macOS, deprecated: 27.0)
+    private static func takeKeyboard() {
+        NSApp.activate(ignoringOtherApps: true)
     }
 
     /// Give the keyboard back to the app the user was in, unless a real Fling
