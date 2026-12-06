@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - TV remote: when the TV no longer trusts this Mac's certificate (TLS
   alert such as -9825 arriving after the handshake), the panel now says so
   and offers Set Up TV Power… instead of "Couldn't reach the TV" (#6).
+- Install: the one-line installers and the README pointed at a repository
+  address that no longer exists, so installing and updating failed. They now
+  use tatianathevisionary/fling.
 
 ## [1.0.0] - 2026-08-29
 
@@ -35,10 +38,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   drive the TV's d-pad, with momentum ignored and steps rate-limited.
 - CEC "One Touch Play" wake that powers the TV on without pairing.
 - Multi-TV support with per-device pairing and a device switcher.
-- One-command installers — a curl script and `npx github:damionrashford/fling`
+- One-command installers — a curl script and `npx github:tatianathevisionary/fling`
   — that assemble the app from the repo-served universal binary with no
   Gatekeeper prompts.
 - Session diagnostics log at `~/Library/Logs/Fling.log`.
 
-[unreleased]: https://github.com/damionrashford/fling/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/damionrashford/fling/releases/tag/v1.0.0
+[unreleased]: https://github.com/tatianathevisionary/fling/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/tatianathevisionary/fling/releases/tag/v1.0.0
