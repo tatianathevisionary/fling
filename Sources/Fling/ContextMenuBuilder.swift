@@ -21,12 +21,12 @@ struct ContextMenuBuilder {
 
         if state.installedBrowsers.count > 1 {
             menu.addItem(submenu("Source", items: state.installedBrowsers.map { browser in
-                action(browser.displayName) { Task { await state.select(browser: browser) } }
+                verbatim(browser.displayName) { Task { await state.select(browser: browser) } }
             }))
         }
         if !state.devices.isEmpty {
             menu.addItem(submenu("Device", items: state.devices.map { device in
-                let item = action(device.name) { Task { await state.select(device: device) } }
+                let item = verbatim(device.name) { Task { await state.select(device: device) } }
                 item.state = device == state.selectedDevice ? .on : .off
                 return item
             }))

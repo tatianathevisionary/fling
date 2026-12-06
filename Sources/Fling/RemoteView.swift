@@ -571,7 +571,7 @@ struct AppChip: View {
 
     var body: some View {
         Button(action: action) {
-            Text(tr(name))
+            Text(name)
                 .font(.system(size: 10.5, weight: active ? .semibold : .regular))
                 .foregroundStyle(active ? Color.accentColor : muted ? Color.secondary : Color.primary)
                 .lineLimit(1)
