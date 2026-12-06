@@ -7,7 +7,8 @@ import FlingKit
 /// (E = OK, Q = Back) when that scheme is picked, Space (play/pause while
 /// casting, OK otherwise), Shift+← / → seek, ⌘V pastes the clipboard text on
 /// the TV. Not paired yet but casting: ← / → seek, Space pauses. What each key
-/// does is `RemoteKeyMap` in FlingKit; this class only reads events.
+/// does is `RemoteKeyMap` in FlingKit; this class only reads events. On the
+/// remote's Numbers page the digit keys type digits on the TV.
 ///
 /// Works like ScrollRemote: a local monitor, only for events in the panel's
 /// window, never while a text field ("Type on TV", pairing code) is being
@@ -74,6 +75,9 @@ final class KeyRemote {
         default: return nil
         }
     }
+    /// Digit keys, top row and keypad → 0…9: typed on the TV while the Numbers page is open.
+    private static let digits: [UInt16: Int] = [29: 0, 18: 1, 19: 2, 20: 3, 21: 4, 23: 5, 22: 6, 26: 7, 28: 8, 25: 9,
+                                                82: 0, 83: 1, 84: 2, 85: 3, 86: 4, 87: 5, 88: 6, 89: 7, 91: 8, 92: 9]
 
     init(state: AppState, isTarget: @escaping (NSEvent) -> Bool) {
         self.state = state
@@ -184,9 +188,17 @@ final class KeyRemote {
             popover.performClose(nil)
             return true
         }
+        let shift = event.modifierFlags.contains(.shift)
+        if state.tvPaired, RemoteMode.current == .num, !shift, let d = Self.digits[event.keyCode] {
+            if !event.isARepeat {
+                RemoteKeyFlash.post(ATVKeyCode.digit(d))
+                Task { await state.pressTVKey(ATVKeyCode.digit(d)) }
+            }
+            return true
+        }
         guard let remoteKey = Self.remoteKey(key) else { return false }
         let action = RemoteKeyMap.action(for: remoteKey,
-                                         shift: event.modifierFlags.contains(.shift),
+                                         shift: shift,
                                          isRepeat: event.isARepeat,
                                          casting: state.panel == .casting,
                                          paired: state.tvPaired)
