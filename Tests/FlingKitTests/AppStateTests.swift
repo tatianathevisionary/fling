@@ -126,4 +126,21 @@ final class AppStateTests: XCTestCase {
         await state.refresh()
         XCTAssertFalse(r.calls.isEmpty, "refresh should have performed its I/O")
     }
+
+    // MARK: - TV remote session errors
+
+    func test_untrusted_certificate_unpairs_remote_so_setup_is_offered() {
+        let state = makeState(FakeRunner())
+        state.applyTVRemote(paired: true, isOn: true, currentApp: nil)
+        state.reportATVSessionError(ATVError.tlsHandshakeFailed("-9825"))
+        XCTAssertFalse(state.tvPaired)
+        XCTAssertEqual(state.lastError, TVConnectionText.forgotten)
+    }
+
+    func test_other_session_errors_keep_remote_paired() {
+        let state = makeState(FakeRunner())
+        state.applyTVRemote(paired: true, isOn: true, currentApp: nil)
+        state.reportATVSessionError(ATVError.connectionFailed("reset"))
+        XCTAssertTrue(state.tvPaired)
+    }
 }

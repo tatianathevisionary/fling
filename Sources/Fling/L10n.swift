@@ -1,44 +1,57 @@
 import AppKit
+import Combine
+import SwiftUI
 
-/// Russian / English, the same way as the Windows / Linux builds.
+/// Russian / English.
 ///
-/// The code stays English: every user-visible string (Text, Button, Menu,
+/// The code stays English: every user-visible literal (Text, Button, Menu,
 /// TextField, .help, menu items) goes through `tr()`, which swaps it for the
-/// Russian phrase when the app runs in Russian. Strings with nothing in the table pass through unchanged.
+/// Russian phrase when the app runs in Russian. Strings with nothing in the
+/// table pass through unchanged. Data (tab titles, hosts, device names) is
+/// never passed to `tr()`: a page titled "Pause" must stay "Pause".
 ///
 /// Language: follows macOS by default; the "Language" row in the panel and the
-/// right-click menu switches it and relaunches Fling (stored in UserDefaults).
-enum Lang {
+/// right-click menu switches it (stored in UserDefaults) and the panel redraws
+/// through `LanguageRoot`, without a relaunch.
+/// Read and switched from the UI only, on the main thread.
+final class Lang: ObservableObject {
+    static let shared = Lang()
     private static let key = "lang"   // "ru" | "en"; absent = follow the system
 
-    static let current: String = {
-        if let saved = UserDefaults.standard.string(forKey: key), ["ru", "en"].contains(saved) {
-            return saved
+    @Published private(set) var current: String
+
+    private init() {
+        if let saved = UserDefaults.standard.string(forKey: Self.key), ["ru", "en"].contains(saved) {
+            current = saved
+        } else {
+            current = (Locale.preferredLanguages.first ?? "en").lowercased().hasPrefix("ru") ? "ru" : "en"
         }
-        return (Locale.preferredLanguages.first ?? "en").lowercased().hasPrefix("ru") ? "ru" : "en"
-    }()
+    }
 
-    static var isRussian: Bool { current == "ru" }
+    static var isRussian: Bool { shared.current == "ru" }
 
-    /// Row title, like the Windows flag's tooltip: current → other.
+    /// Row title: current → other.
     static var switchTitle: String {
         isRussian ? "🇷🇺  Язык: Русский → English" : "🇬🇧  Language: English → Русский"
     }
 
     static func toggle() {
-        UserDefaults.standard.set(isRussian ? "en" : "ru", forKey: key)
-        UserDefaults.standard.synchronize()
-        // relaunch once this instance has quit
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/bin/sh")
-        p.arguments = ["-c", "sleep 0.7; /usr/bin/open -n \"$0\"", Bundle.main.bundlePath]
-        try? p.run()
-        NSApp.terminate(nil)
+        let next = isRussian ? "en" : "ru"
+        UserDefaults.standard.set(next, forKey: key)
+        shared.current = next
     }
 }
 
+/// Rebuilds its content when the language changes, so every `tr()` runs again.
+struct LanguageRoot<Content: View>: View {
+    @ObservedObject private var lang = Lang.shared
+    let content: Content
+
+    var body: some View { content.id(lang.current) }
+}
+
 /// Pairing code: the keys under A–F on a Russian layout give ф и с в у а —
-/// map them back, keep hex only, at most 6 (same as the Windows build).
+/// map them back, keep hex only, at most 6.
 func pinClean(_ s: String) -> String {
     let ru: [Character: Character] = ["ф": "A", "и": "B", "с": "C", "в": "D", "у": "E", "а": "F"]
     let mapped = s.lowercased().map { ru[$0] ?? Character($0.uppercased()) }
@@ -164,6 +177,8 @@ private enum RU {
         "The TV didn't open voice search.": "ТВ не открыл голосовой поиск.",
         "The TV did not respond. Make sure it is awake, then try again.":
             "ТВ не отвечает. Убедитесь, что он включён, и попробуйте снова.",
+        "catt did not finish in time and was stopped. Try again.":
+            "catt не успел ответить и был остановлен. Попробуйте снова.",
         // TV connection (FlingKit TVConnectionText)
         "No TV found yet — check that the TV is on and on the same Wi-Fi as this Mac.":
             "Телевизор пока не найден — проверьте, что он включён и в той же сети Wi-Fi, что и этот Mac.",
@@ -188,6 +203,7 @@ private enum RU {
         (#"^Volume — (\d+)%$"#, "Громкость — $1%"),
         (#"^Now: (.+)$"#, "Сейчас: $1"),
         (#"^Resume on TV at (.+)$"#, "Возобновить на ТВ с $1"),
+        (#"^catt failed \(exit (-?\d+)\)$"#, "Ошибка catt (код $1)"),
         (#"^“(.+)” is offline — switch to “(.+)”$"#, "«$1» не в сети — переключиться на «$2»"),
         (#"^Turn on (.+) ▸ Develop ▸ Allow JavaScript from Apple Events to resume videos where you left off\.$"#,
          "Включите в $1 ▸ Разработка ▸ «Разрешить JavaScript из событий Apple», чтобы видео продолжалось с того же места."),

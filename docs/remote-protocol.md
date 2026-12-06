@@ -56,7 +56,12 @@ After the handshake: `RemoteKeyInject` (any Android keycode, `ATVKeyCode`),
 `RemoteImeBatchEdit` (whole-string text commit into the focused field),
 `RemoteVoice{Begin,Payload,End}` (mic streaming), plus ping/pong keepalives
 answered automatically. `RemoteImeKeyInject` carries the foreground app's
-package, surfaced as the `.appChanged` event.
+package, surfaced as the `.appChanged` event. `RemoteSetVolumeLevel`
+(field 50) is pushed on connect and on every change with the TV's own
+`volume_level`, `volume_max` and `volume_muted`, surfaced as
+`.volumeChanged`. The protocol has no "set level" message, so the panel's
+slider walks the TV there with VOLUME_UP / VOLUME_DOWN, one press per answer
+from the TV (`TVVolumeWalk`).
 
 ### Feature negotiation and the voice fallback
 

@@ -278,6 +278,11 @@ public final class AppState: ObservableObject {
 
     public func select(device: DeviceInfo) async {
         interactionGeneration += 1
+        // A volume walk aimed at the previous TV must not press keys on this one.
+        tvVolumeTask?.cancel()
+        tvVolumeTask = nil
+        tvVolume = nil
+        tvVolumeTarget = nil
         selectedDevice = device
         lastError = nil
         // A retry wait for the previous TV ends now; the choice survives a restart.
@@ -409,21 +414,38 @@ public final class AppState: ObservableObject {
         tvVolumeTarget = target
         tvVolumeTask?.cancel()
         tvVolumeTask = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(150))      // until the slider settles
-            var stuck = 0
-            for _ in 0..<200 {
-                guard !Task.isCancelled, let self, let now = self.tvVolume?.level else { return }
-                if now == target { self.tvVolumeTarget = nil; return }
-                await self.pressTVKey(target > now ? ATVKeyCode.volumeUp : ATVKeyCode.volumeDown)
-                var moved = false
-                for _ in 0..<20 {
-                    try? await Task.sleep(for: .milliseconds(20))
-                    if Task.isCancelled { return }
-                    if self.tvVolume?.level != now { moved = true; break }
-                }
-                stuck = moved ? 0 : stuck + 1
-                if stuck >= 3 { self.tvVolumeTarget = nil; return }   // limit / locked
+            try? await Task.sleep(for: Self.volumeSliderSettle)
+            guard !Task.isCancelled else { return }
+            await self?.walkTVVolume(to: target)
+        }
+    }
+
+    /// Slider drags arrive in bursts; the walk starts once they pause.
+    static let volumeSliderSettle: Duration = .milliseconds(150)
+    /// How long one press may take to show up as a new level from the TV.
+    static let volumeAnswerPoll: Duration = .milliseconds(20)
+    static let volumeAnswerPolls = 20
+
+    private func walkTVVolume(to target: Int) async {
+        // Every exit but a newer drag clears the target, so the slider never
+        // stays on a level the TV isn't at.
+        defer { if !Task.isCancelled { tvVolumeTarget = nil } }
+        var stuck = 0
+        var previousUp: Bool?
+        for _ in 0..<TVVolumeWalk.maxPresses {
+            guard !Task.isCancelled, let now = tvVolume?.level,
+                  case .press(let up) = TVVolumeWalk.next(now: now, target: target, previousUp: previousUp)
+            else { return }
+            previousUp = up
+            await pressTVKey(up ? ATVKeyCode.volumeUp : ATVKeyCode.volumeDown)
+            var moved = false
+            for _ in 0..<Self.volumeAnswerPolls {
+                try? await Task.sleep(for: Self.volumeAnswerPoll)
+                if Task.isCancelled { return }
+                if tvVolume?.level != now { moved = true; break }
             }
+            stuck = moved ? 0 : stuck + 1
+            if stuck >= 3 { return }   // at the limit, or the TV ignores the keys
         }
     }
 
@@ -442,8 +464,7 @@ public final class AppState: ObservableObject {
         do {
             try await atv.beginVoice(host: host)
         } catch {
-            lastError = Self.atvMessage(error)
-            if case ATVError.tlsHandshakeFailed = error { refreshTVPaired() }
+            reportATVSessionError(error)
             return
         }
         let capture = VoiceCapture()
@@ -498,10 +519,21 @@ public final class AppState: ObservableObject {
             lastError = nil
             if !tvPaired { refreshTVPaired() }       // the TV still trusted us: mark restored
         } catch {
-            lastError = Self.atvMessage(error)
-            // The TV forgot this Mac (mark dropped): the panel shows "Pair with TV".
-            if case ATVError.tlsHandshakeFailed = error { refreshTVPaired() }
-            if case ATVError.notPaired = error { refreshTVPaired() }
+            reportATVSessionError(error)
+        }
+    }
+
+    /// A remote-session failure. When the TV refuses this Mac's certificate
+    /// (AndroidTVRemote has already retried a TV that was just waking up),
+    /// the remote stops presenting as paired so the panel offers pairing. The
+    /// stored pairing is kept: a re-pair overwrites it, and a later successful
+    /// connect restores the remote if this was a one-off.
+    func reportATVSessionError(_ error: Error) {
+        lastError = Self.atvMessage(error)
+        switch error {
+        case ATVError.tlsHandshakeFailed: tvPaired = false
+        case ATVError.notPaired: refreshTVPaired()
+        default: break
         }
     }
 

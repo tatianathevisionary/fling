@@ -11,8 +11,8 @@ personal identity**. Two installers assemble the app from it:
 
 | Installer | Command |
 |---|---|
-| curl | `curl -fsSLO https://raw.githubusercontent.com/damionrashford/fling/main/Scripts/get-fling.sh && bash get-fling.sh` |
-| npx / bunx | `npx github:damionrashford/fling` |
+| curl | `curl -fsSLO https://raw.githubusercontent.com/tatianathevisionary/fling/main/Scripts/get-fling.sh && bash get-fling.sh` |
+| npx / bunx | `npx github:tatianathevisionary/fling` |
 
 Both download `bin/Fling` + `Resources/Info.plist` over HTTPS, assemble
 `/Applications/Fling.app`, sign it ad-hoc locally, install the Cast engine

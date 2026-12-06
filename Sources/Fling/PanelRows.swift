@@ -261,7 +261,7 @@ struct DeviceFooter: View {
                 Circle()
                     .fill(dotColor)
                     .frame(width: 6, height: 6)
-                Text(tr(state.selectedDevice?.name ?? "No device found"))
+                Text(state.selectedDevice?.name ?? tr("No device found"))
                     .font(.system(size: 11.5))
                     .lineLimit(1)
                     .help(dotHelp)
@@ -269,7 +269,7 @@ struct DeviceFooter: View {
                 if state.devices.count > 1 {
                     Menu(tr("Switch")) {
                         ForEach(state.devices) { device in
-                            Button(tr(device.name) + (state.tvOnline[device.ip] == false ? " — " + tr("Offline") : "")) {
+                            Button(device.name + (state.tvOnline[device.ip] == false ? " — " + tr("Offline") : "")) {
                                 Task { await state.select(device: device) }
                             }
                         }
@@ -296,7 +296,7 @@ struct SourcePicker: View {
         HStack(spacing: 3) {
             ForEach(options) { browser in
                 let selected = state.activeBrowser == browser
-                Button(tr(browser.displayName)) { Task { await state.select(browser: browser) } }
+                Button(browser.displayName) { Task { await state.select(browser: browser) } }
                     .buttonStyle(.plain)
                     .font(.system(size: 11, weight: selected ? .semibold : .regular))
                     .foregroundStyle(selected ? Color.accentColor : Color.secondary)

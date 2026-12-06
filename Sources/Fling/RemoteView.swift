@@ -344,10 +344,15 @@ struct RemoteView: View {
             try? await Task.sleep(nanoseconds: 120_000_000)
             guard !Task.isCancelled, text != liveSent else { return }
             if text.isEmpty {
-                for _ in 0..<max(1, liveSent.count) { await state.pressTVKey(PortKey.del) }
+                // Stop deleting the moment newer text arrives, or it would erase it.
+                for _ in 0..<max(1, liveSent.count) {
+                    if Task.isCancelled { return }
+                    await state.pressTVKey(PortKey.del)
+                }
             } else {
                 await state.sendTVText(text)
             }
+            guard !Task.isCancelled else { return }
             liveSent = text
         }
     }
