@@ -22,7 +22,7 @@ final class StatusItemController: NSObject {
         popover.behavior = .transient
         // No fixed contentSize: panel height varies by state, and pinning it
         // clips the taller states.
-        let host = NSHostingController(rootView: PanelView(state: state))
+        let host = NSHostingController(rootView: LanguageRoot(content: PanelView(state: state)))
         host.sizingOptions = [.preferredContentSize]
         popover.contentViewController = host
 
