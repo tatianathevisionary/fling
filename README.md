@@ -212,7 +212,7 @@ driver — lives in [docs/](docs/).
 
 ## License
 
-Copyright © 2026 Damion Rashford and Tatiana. All rights reserved except as
+Copyright © 2026 Damion Rashford and Tatiana Pustovetova. All rights reserved except as
 granted in the [Fling License 1.0](LICENSE).
 
 **Contributions are open to everyone.** You can read the code, build and run
