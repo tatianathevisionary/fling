@@ -18,6 +18,10 @@ public enum ATVError: Error, Equatable {
     case unexpectedMessage
     case invalidPIN(String)
     case certificateFailure(String)
+    /// macOS would not let this copy of Fling use the client key in the
+    /// keychain (errSecAuthFailed when the access prompt was denied or could
+    /// not show). Payload is the OSStatus.
+    case keyAccessDenied(Int32)
     case noHostConfigured
     case notPaired
     case invalidText

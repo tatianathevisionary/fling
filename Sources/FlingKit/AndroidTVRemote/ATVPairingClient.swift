@@ -19,6 +19,7 @@ public actor ATVPairingClient {
         cancel()
         ATVLog.shared.log("pair", "pairing start \(host):\(port)")
         let identity = try store.loadIdentity()
+        try ATVCertificateStore.verifyKeyAccess(identity)
         let connection = ATVFramedConnection(host: host, port: port, identity: identity)
         self.connection = connection
         do {

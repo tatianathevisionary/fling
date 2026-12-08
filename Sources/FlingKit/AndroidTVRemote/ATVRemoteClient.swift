@@ -127,8 +127,9 @@ public actor ATVRemoteClient {
             if let transportFactory {
                 connection = try transportFactory(host, port)
             } else {
-                connection = ATVFramedConnection(host: host, port: port,
-                                                 identity: try store.loadIdentity())
+                let identity = try store.loadIdentity()
+                try ATVCertificateStore.verifyKeyAccess(identity)
+                connection = ATVFramedConnection(host: host, port: port, identity: identity)
             }
         } catch {
             if replacedLiveSession { emit(.disconnected) }
