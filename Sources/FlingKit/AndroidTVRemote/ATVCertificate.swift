@@ -194,6 +194,22 @@ public final class ATVCertificateStore: @unchecked Sendable {
         return ATVRSAPublicNumbers(modulus: modulus, exponent: exponent)
     }
 
+    /// Signs a few bytes with the identity's private key. TLS client auth
+    /// needs that signature; when the keychain refuses it, the handshake
+    /// only stalls, so the refusal is found here and named instead.
+    public static func verifyKeyAccess(_ identity: SecIdentity) throws {
+        var key: SecKey?
+        let status = SecIdentityCopyPrivateKey(identity, &key)
+        guard status == errSecSuccess, let key else { throw ATVError.keyAccessDenied(status) }
+        var error: Unmanaged<CFError>?
+        if SecKeyCreateSignature(key, .rsaSignatureMessagePKCS1v15SHA256,
+                                 Data("fling".utf8) as CFData, &error) == nil {
+            let cfError = error?.takeRetainedValue()
+            let code = cfError.map { Int32(truncatingIfNeeded: CFErrorGetCode($0)) } ?? errSecAuthFailed
+            throw ATVError.keyAccessDenied(code)
+        }
+    }
+
     // MARK: - paired hosts
 
     /// Client-side mirror of the TV remembering the client certificate, so the

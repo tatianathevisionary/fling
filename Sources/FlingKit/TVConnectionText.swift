@@ -16,6 +16,7 @@ public enum TVConnectionText {
     public static let reconnecting = "Reconnecting to the TV…"
     public static let noTV = "No TV found yet — check that the TV is on and on the same Wi-Fi as this Mac."
     public static let certificate = "Fling couldn't prepare this Mac's remote key. Try “Pair with TV” again."
+    public static let keyAccess = "macOS didn't let Fling use its remote key. Press a remote button again and choose “Always Allow” when macOS asks for your password."
     public static let wrongPIN = "That code doesn't match — read it off the TV again."
     public static let pinRejected = "The TV rejected the pairing code. Start over."
     public static let voiceDeclined = "This TV session declined voice — use typed search instead."
@@ -45,6 +46,8 @@ public enum TVConnectionText {
             return timeout
         case ATVError.certificateFailure:
             return certificate
+        case ATVError.keyAccessDenied:
+            return keyAccess
         case ATVError.notPaired, ATVError.pairingNotStarted, ATVError.noHostConfigured:
             return notPaired
         case ATVError.voiceNotEnabled:

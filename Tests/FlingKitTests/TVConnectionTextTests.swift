@@ -5,6 +5,14 @@ import XCTest
 /// nothing at all for presses that were dropped or stopped on purpose.
 final class TVConnectionTextTests: XCTestCase {
 
+    /// #25: a key the keychain refused read as "the TV didn't answer".
+    func test_refused_keychain_key_is_not_reported_as_a_timeout() {
+        let message = TVConnectionText.message(for: ATVError.keyAccessDenied(-25293))
+        XCTAssertEqual(message, TVConnectionText.keyAccess)
+        XCTAssertNotEqual(message, TVConnectionText.timeout)
+        XCTAssertTrue(TVConnectionText.keyAccess.contains("Always Allow"))
+    }
+
     func test_forgotten_and_unpaired_tv_point_at_pair_with_tv() {
         XCTAssertEqual(TVConnectionText.message(for: ATVError.tlsHandshakeFailed("-9806")),
                        TVConnectionText.forgotten)

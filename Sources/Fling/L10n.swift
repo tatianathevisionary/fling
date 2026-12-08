@@ -248,6 +248,8 @@ private enum RU {
             "Связь с пультом ТВ прервалась. Нажмите ещё раз — Fling подключится заново.",
         "The TV didn't answer in time. Try again.": "Телевизор не ответил вовремя. Попробуйте ещё раз.",
         "Reconnecting to the TV…": "Подключаюсь к ТВ заново…",
+        "macOS didn't let Fling use its remote key. Press a remote button again and choose “Always Allow” when macOS asks for your password.":
+            "macOS не разрешила Fling использовать ключ пульта. Нажмите кнопку пульта ещё раз и выберите «Разрешать всегда», когда macOS попросит пароль.",
         "Fling couldn't prepare this Mac's remote key. Try “Pair with TV” again.":
             "Fling не смог подготовить ключ пульта на этом Mac. Нажмите «Связать с ТВ» ещё раз.",
         "The TV remote didn't work this time. Try again.": "Пульт ТВ сейчас не сработал. Попробуйте ещё раз.",
