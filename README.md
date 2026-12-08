@@ -180,7 +180,7 @@ offers a one-click switch to it.
 | "The TV did not respond" | The TV is in deep standby or unplugged. Wake it with its own remote (before pairing, **Turn TV On** works too), then retry. |
 | Pairing code rejected | Codes expire quickly. Click **Pair with TV** again and type the fresh code. |
 | "Reconnecting to the TV…" | A TV that just woke up can refuse the first connections; Fling retries for about 12 s. Presses during that wait are dropped, not sent late. |
-| "The TV has forgotten this Mac" | A TV factory reset or OS update clears its paired remotes. Click **Pair with TV** and type the code from the TV. |
+| "This TV no longer trusts this Mac" | A TV factory reset or OS update clears its paired remotes, and another device pairing with the TV as Fling can replace this Mac's pairing. Click **Pair with TV** and type the code from the TV. |
 | "The remote isn't answering" | The TV is off or on another network. Turn it on with its own remote and try again. |
 | ⌘⇧C does nothing from other apps | Click **Allow ⌘⇧C in other apps…** in the panel, or enable Fling under System Settings → Privacy & Security → Accessibility. macOS only passes other apps' keystrokes to apps allowed there; with the panel open ⌘⇧C works without it. |
 | After an update, macOS asks for your password for "Fling Android TV Remote" | Each update is a new signature to macOS, so it asks before the new copy uses the remote's key in your keychain. Enter your Mac password and click **Always Allow**. |
