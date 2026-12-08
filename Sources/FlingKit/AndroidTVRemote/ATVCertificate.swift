@@ -25,6 +25,10 @@ public struct ATVRSAPublicNumbers: Equatable, Sendable {
 /// One client identity for all Android TVs: a self-signed RSA-2048 certificate
 /// kept as a PKCS#12 under Application Support. Generation shells out to
 /// LibreSSL, whose pkcs12 default ciphers are what SecPKCS12Import accepts.
+///
+/// The TV keeps one pairing per certificate subject, so each install's subject
+/// carries a random suffix: a shared `CN=Fling` let any other Fling install
+/// that paired with the TV evict this Mac's pairing.
 public final class ATVCertificateStore: @unchecked Sendable {
 
     public static let defaultDirectory = FileManager.default
@@ -65,6 +69,41 @@ public final class ATVCertificateStore: @unchecked Sendable {
     }
 
     // MARK: - identity
+
+    /// The certificate subject for a new identity: the client name plus a
+    /// random suffix, unique per install and free of anything identifying.
+    static func uniqueSubjectName(clientName: String, id: UUID = UUID()) -> String {
+        let suffix = id.uuidString.replacingOccurrences(of: "-", with: "").prefix(8)
+        return "\(clientName) \(suffix)"
+    }
+
+    /// True when the stored certificate's subject is the bare client name that
+    /// every install before per-install subjects shared.
+    public var hasSharedSubjectIdentity: Bool {
+        guard identityExists, let der = try? Data(contentsOf: certificateURL) else { return false }
+        return Self.subjectName(fromCertificateDER: der) == clientName
+    }
+
+    static func subjectName(fromCertificateDER der: Data) -> String? {
+        guard let certificate = SecCertificateCreateWithData(nil, der as CFData) else { return nil }
+        return SecCertificateCopySubjectSummary(certificate) as String?
+    }
+
+    /// Deletes a shared-subject identity so the next `loadIdentity` makes a
+    /// unique one. Every TV trusted the old certificate, not the new one, so
+    /// all paired-host marks go with it. Returns whether anything was retired.
+    @discardableResult
+    public func retireSharedSubjectIdentity() -> Bool {
+        guard hasSharedSubjectIdentity else { return false }
+        lock.lock()
+        defer { lock.unlock() }
+        let fm = FileManager.default
+        try? fm.removeItem(at: identityURL)
+        try? fm.removeItem(at: certificateURL)
+        try? fm.removeItem(at: pairedHostsURL)
+        cachedIdentity = nil
+        return true
+    }
 
     /// Loads the client identity, generating a fresh certificate on first use.
     public func loadIdentity() throws -> SecIdentity {
@@ -212,9 +251,10 @@ public final class ATVCertificateStore: @unchecked Sendable {
         let p12Path = workDir.appendingPathComponent("atv-identity.p12").path
 
         // Mirrors certificate_generator.py: RSA-2048, SHA-256, self-signed,
-        // 10-year validity, CN = client name shown on the TV.
+        // 10-year validity. The CN must be unique per install (see type doc).
+        let subject = Self.uniqueSubjectName(clientName: clientName)
         try runOpenSSL(["req", "-x509", "-newkey", "rsa:2048", "-sha256", "-nodes",
-                        "-days", "3650", "-subj", "/CN=\(clientName)",
+                        "-days", "3650", "-subj", "/CN=\(subject)",
                         "-keyout", keyPath, "-out", certPath],
                        produces: certPath)
         try runOpenSSL(["x509", "-in", certPath, "-outform", "der", "-out", derPath],

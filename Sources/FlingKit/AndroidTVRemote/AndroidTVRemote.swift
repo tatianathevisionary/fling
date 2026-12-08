@@ -110,6 +110,9 @@ public actor AndroidTVRemote {
         // after this pairing succeeds and drop the fresh mark.
         inflightConnect?.task.cancel()
         await pairing?.cancel()
+        // Pairing is the one moment the user expects to re-pair, so an old
+        // shared-subject identity is swapped for a unique one here.
+        if store.retireSharedSubjectIdentity() { droppedMarks.removeAll() }
         let client = ATVPairingClient(clientName: clientName, store: store)
         pairing = client
         pairingHost = host

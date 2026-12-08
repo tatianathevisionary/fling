@@ -408,10 +408,22 @@ public final class AppState: ObservableObject {
         tvPairing = .verifying
         do {
             try await atv.finishPairing(pin: pin)
-            tvPairing = .idle
-            refreshTVPaired()
+            tvPairingSucceeded()
         } catch {
             tvPairing = .failed(Self.atvMessage(error) ?? TVConnectionText.generic)
+        }
+    }
+
+    /// The TV now trusts this Mac, so a "pair with the TV" notice is stale.
+    func tvPairingSucceeded() {
+        tvPairing = .idle
+        clearPairingNotice()
+        refreshTVPaired()
+    }
+
+    private func clearPairingNotice() {
+        if lastError == TVConnectionText.forgotten || lastError == TVConnectionText.notPaired {
+            lastError = nil
         }
     }
 
@@ -632,6 +644,7 @@ public final class AppState: ObservableObject {
 
     private func atvSessionConnected() {
         if lastError == TVConnectionText.reconnecting { lastError = nil }
+        clearPairingNotice()        // a session opened, so the TV trusts this Mac
         if !tvPaired { refreshTVPaired() }
         if let ip = selectedDevice?.ip { tvOnline[ip] = true }
     }
