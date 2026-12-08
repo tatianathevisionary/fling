@@ -5,7 +5,7 @@ import Foundation
 /// The UI translates these with `tr()` (English keys, Russian in L10n.swift).
 public enum TVConnectionText {
     public static let forgotten =
-        "The TV has forgotten this Mac — it happens after a TV reset or update. Click “Pair with TV” and type the code from the TV screen."
+        "This TV no longer trusts this Mac. That happens after a TV reset or update, or when another device pairs with it as Fling. Click “Pair with TV” and type the code from the TV screen."
     public static let notPaired =
         "The remote isn't paired with the TV. Click “Pair with TV” and type the code from the TV screen."
     public static let unreachable =

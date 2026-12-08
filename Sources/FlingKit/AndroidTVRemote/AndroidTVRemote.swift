@@ -200,6 +200,12 @@ public actor AndroidTVRemote {
         inflightConnect?.task.cancel()
     }
 
+    /// The log's wording for a TLS refusal: the raw OSStatus text alone
+    /// ("-9825: misc. bad certificate") does not say who rejected what.
+    static func refusalReason(_ detail: String) -> String {
+        detail.contains("-9825") ? "TLS -9825, bad certificate" : "TLS: \(detail)"
+    }
+
     /// The TLS refusal policy around `ATVRemoteClient.connect`.
     private func connectWithRetries(host: String) async throws -> Bool {
         let waits = hasPairing(host: host) && !recentlyRefused(host) ? retryWaits : []
@@ -219,13 +225,14 @@ public actor AndroidTVRemote {
                         // The TV really has forgotten this Mac: the panel offers "Pair with TV".
                         store.removePairedHost(host)
                         droppedMarks.insert(host)
-                        ATVLog.shared.log("remote", "\(host) refused this Mac after \(attempt + 1) attempts (\(detail)); pairing mark dropped")
+                        let tries = attempt + 1
+                        ATVLog.shared.log("remote", "\(host) rejected this Mac's certificate after \(tries) \(tries == 1 ? "attempt" : "attempts") (\(Self.refusalReason(detail))): the TV no longer trusts this Mac (TV reset or update, or another device paired as Fling). Marked as not paired; use Pair with TV.")
                     }
                     throw ATVError.tlsHandshakeFailed(detail)
                 }
                 let wait = waits[attempt]
                 attempt += 1
-                ATVLog.shared.log("remote", "\(host) TLS refused (\(detail)); retry \(attempt)/\(waits.count) in \(wait) s")
+                ATVLog.shared.log("remote", "\(host) rejected this Mac's certificate (\(Self.refusalReason(detail))), attempt \(attempt) of \(waits.count + 1); trying again in \(Int(wait)) s")
                 waitingHost = host
                 do {
                     try await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))

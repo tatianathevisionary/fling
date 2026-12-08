@@ -678,8 +678,15 @@ public final class AppState: ObservableObject {
     /// Plain words instead of raw errors (the details go to the log); nil
     /// when there is nothing to say (a press dropped while reconnecting).
     private static func atvMessage(_ error: Error) -> String? {
-        ATVLog.shared.log("app", "remote error: \(error)")
-        return TVConnectionText.message(for: error)
+        let message = TVConnectionText.message(for: error)
+        ATVLog.shared.log("app", "panel shows: \(message ?? "nothing") (\(Self.errorName(error)))")
+        return message
+    }
+
+    /// The error's case name without its payload, which the remote layer
+    /// has already logged.
+    nonisolated static func errorName(_ error: Error) -> String {
+        String(describing: error).split(separator: "(").first.map(String.init) ?? "error"
     }
 
     /// Updates the slider immediately and sends the command once dragging

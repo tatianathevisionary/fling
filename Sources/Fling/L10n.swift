@@ -238,8 +238,8 @@ private enum RU {
         // TV connection (FlingKit TVConnectionText)
         "No TV found yet — check that the TV is on and on the same Wi-Fi as this Mac.":
             "Телевизор пока не найден — проверьте, что он включён и в той же сети Wi-Fi, что и этот Mac.",
-        "The TV has forgotten this Mac — it happens after a TV reset or update. Click “Pair with TV” and type the code from the TV screen.":
-            "Телевизор забыл этот Mac — так бывает после сброса или обновления ТВ. Нажмите «Связать с ТВ» и введите код с экрана телевизора.",
+        "This TV no longer trusts this Mac. That happens after a TV reset or update, or when another device pairs with it as Fling. Click “Pair with TV” and type the code from the TV screen.":
+            "Телевизор больше не доверяет этому Mac. Так бывает после сброса или обновления ТВ, а также когда с ним связывается другое устройство под именем Fling. Нажмите «Связать с ТВ» и введите код с экрана телевизора.",
         "The remote isn't paired with the TV. Click “Pair with TV” and type the code from the TV screen.":
             "Пульт не связан с телевизором. Нажмите «Связать с ТВ» и введите код с экрана ТВ.",
         "The remote isn't answering: the TV is off or on another network. Try again when the TV is on.":

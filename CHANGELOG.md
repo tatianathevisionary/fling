@@ -61,6 +61,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - After pairing again, "The TV has forgotten this Mac" stayed in the panel
   until the next remote button press. It now clears once pairing succeeds or
   the remote connects (#6).
+- The panel message when a TV rejects this Mac now says the TV no longer
+  trusts it and names another device pairing as Fling as one cause, and the
+  log describes each rejection in plain words instead of raw TLS errors (#22).
 - ⌘⇧C from other apps did nothing unless Fling happened to be allowed under
   Privacy & Security › Accessibility, which macOS requires before it passes
   other apps' keystrokes on. The panel and the right-click menu now offer
