@@ -53,6 +53,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A TV stopped trusting this Mac ("pair again") whenever another copy of
+  Fling paired with it, because every install identified itself to the TV
+  with the same certificate name. Each install now gets its own. An existing
+  install switches the next time you pair, and then needs pairing once with
+  each of its TVs (#6).
 - ⌘⇧C from other apps did nothing unless Fling happened to be allowed under
   Privacy & Security › Accessibility, which macOS requires before it passes
   other apps' keystrokes on. The panel and the right-click menu now offer

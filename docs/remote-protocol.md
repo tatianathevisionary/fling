@@ -20,6 +20,13 @@ certificate is generated once (RSA-2048 via `openssl`, stored in
 `~/Library/Application Support/Fling/`, imported into the keychain as
 "Fling Android TV Remote") and is what the TV remembers at pairing time.
 
+The TV keeps one pairing per certificate subject, so each install's subject
+is `CN=Fling` plus a random 8-character suffix (for example
+`CN=Fling 1A2B3C4D`). Installs made before that all used plain `CN=Fling`, so
+any other Fling pairing with the TV replaced this Mac's pairing. An identity
+with that shared subject is replaced the next time the user starts a pairing;
+every paired-TV mark goes with it, since no TV trusts the new certificate yet.
+
 ## Pairing (port 6467)
 
 ```
