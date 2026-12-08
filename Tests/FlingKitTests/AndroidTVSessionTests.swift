@@ -170,13 +170,13 @@ final class AndroidTVLogTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
 
         let log = ATVLog(fileURL: url)
-        log.log("conn", "192.168.1.64:6466 connect start")
+        log.log("conn", "192.0.2.64:6466 connect start")
         log.log("remote", "handshake complete active=0x267 isOn=true")
 
         let lines = try String(contentsOf: url, encoding: .utf8)
             .split(separator: "\n").map(String.init)
         XCTAssertEqual(lines.count, 2)
-        XCTAssertTrue(lines[0].hasSuffix("[conn] 192.168.1.64:6466 connect start"), lines[0])
+        XCTAssertTrue(lines[0].hasSuffix("[conn] 192.0.2.64:6466 connect start"), lines[0])
         XCTAssertTrue(lines[1].hasSuffix("[remote] handshake complete active=0x267 isOn=true"), lines[1])
         // ISO8601 with fractional seconds, UTC: 2026-08-29T12:34:56.789Z
         let stamp = lines[0].prefix(while: { $0 != " " })

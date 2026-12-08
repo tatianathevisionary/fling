@@ -53,9 +53,9 @@ final class CattParserTests: XCTestCase {
     }
 
     func test_parses_scan_line() {
-        let devices = CattParser.parseScan("Scanning Chromecasts...\n192.168.1.42 - Living room TV - TCL Smart TV")
+        let devices = CattParser.parseScan("Scanning Chromecasts...\n192.0.2.42 - Living room TV - TCL Smart TV")
         XCTAssertEqual(devices.count, 1)
-        XCTAssertEqual(devices[0].ip, "192.168.1.42")
+        XCTAssertEqual(devices[0].ip, "192.0.2.42")
         XCTAssertEqual(devices[0].name, "Living room TV")
         XCTAssertEqual(devices[0].model, "TCL Smart TV")
     }

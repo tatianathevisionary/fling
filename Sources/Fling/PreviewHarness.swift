@@ -17,7 +17,7 @@ enum PreviewHarness {
     static func makeState(_ configure: (AppState) -> Void) -> AppState {
         let state = AppState(catt: CattClient(executable: "/nonexistent", runner: StubRunner()),
                              browsers: BrowserReader(runner: StubRunner()))
-        state.devices = [DeviceInfo(ip: "192.168.1.42", name: "Living room TV", model: "TCL Smart TV")]
+        state.devices = [DeviceInfo(ip: "192.0.2.42", name: "Living room TV", model: "TCL Smart TV")]
         state.selectedDevice = state.devices.first
         state.activeBrowser = .chrome
         configure(state)
