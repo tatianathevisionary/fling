@@ -58,6 +58,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with the same certificate name. Each install now gets its own. An existing
   install switches the next time you pair, and then needs pairing once with
   each of its TVs (#6).
+- After pairing again, "The TV has forgotten this Mac" stayed in the panel
+  until the next remote button press. It now clears once pairing succeeds or
+  the remote connects (#6).
 - ⌘⇧C from other apps did nothing unless Fling happened to be allowed under
   Privacy & Security › Accessibility, which macOS requires before it passes
   other apps' keystrokes on. The panel and the right-click menu now offer
