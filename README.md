@@ -183,8 +183,8 @@ offers a one-click switch to it.
 | "This TV no longer trusts this Mac" | A TV factory reset or OS update clears its paired remotes, and another device pairing with the TV as Fling can replace this Mac's pairing. Click **Pair with TV** and type the code from the TV. |
 | "The remote isn't answering" | The TV is off or on another network. Turn it on with its own remote and try again. |
 | ⌘⇧C does nothing from other apps | Click **Allow ⌘⇧C in other apps…** in the panel, or enable Fling under System Settings → Privacy & Security → Accessibility. macOS only passes other apps' keystrokes to apps allowed there; with the panel open ⌘⇧C works without it. |
-| "macOS didn't let Fling use its remote key" | macOS refused Fling access to its key in your keychain, usually because the password prompt after an update was dismissed. Press a remote button again, enter your Mac password and click **Always Allow**. |
-| After an update, macOS asks for your password for "Fling Android TV Remote" | Each update is a new signature to macOS, so it asks before the new copy uses the remote's key in your keychain. Enter your Mac password and click **Always Allow**. |
+| "macOS didn't let Fling use its remote key" | macOS 14 only: macOS refused Fling access to its key in your keychain, usually because the password prompt after an update was dismissed. Press a remote button again, enter your Mac password and click **Always Allow**. |
+| After an update, macOS asks for your password for "Fling Android TV Remote" | macOS 14 only (macOS 15 and later keep the key out of the keychain). Each update is a new signature to macOS, so it asks before the new copy uses the remote's key in your keychain. Enter your Mac password and click **Always Allow**. |
 | Typed text goes nowhere | The TV needs a text field focused on screen first — the protocol commits into the active field only. |
 | Mic button does nothing | System Settings → Privacy & Security → Microphone → enable Fling. |
 | Panel says "Fling needs catt" | The Cast engine is missing — rerun the install one-liner, or use the panel's **Copy install command**. |
@@ -198,7 +198,8 @@ Every TV-remote session writes a diagnostic log to `~/Library/Logs/Fling.log`
 ## Update / uninstall
 
 **Update** — rerun the install one-liner. It replaces the app in place; your
-TV pairing survives (macOS asks once for the keychain, see Troubleshooting).
+TV pairing survives (on macOS 14, macOS asks once for the keychain, see
+Troubleshooting).
 
 **Uninstall** —
 
@@ -207,9 +208,9 @@ rm -rf /Applications/Fling.app "$HOME/Library/Application Support/Fling"
 uv tool uninstall catt
 ```
 
-The Application Support folder holds the TV pairing certificate; the pairing
-also has a keychain item named "Fling Android TV Remote" you can delete in
-Keychain Access. Saved settings (remembered TVs, favourites, scenes,
+The Application Support folder holds the TV pairing certificate. Fling on
+macOS 14, and versions before 1.1 on any macOS, also left a keychain item
+named "Fling Android TV Remote" that you can delete in Keychain Access. Saved settings (remembered TVs, favourites, scenes,
 language) go with `defaults delete com.damionrashford.fling`, and the log with
 `rm ~/Library/Logs/Fling.log`.
 

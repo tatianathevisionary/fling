@@ -1,4 +1,5 @@
 import XCTest
+import Security
 @testable import FlingKit
 
 /// Issue #6: the TV keeps one pairing per certificate subject, so a subject
@@ -66,6 +67,18 @@ final class AndroidTVCertificateSubjectTests: XCTestCase {
 
         XCTAssertTrue(store.identityExists)
         XCTAssertEqual(store.pairedHosts(), ["192.0.2.10"])
+    }
+
+    /// #25: a keychain copy of the key asked for the Mac password after
+    /// every update; macOS 15+ keeps the identity in memory instead.
+    func test_identity_import_stays_out_of_the_keychain_where_possible() {
+        let options = ATVCertificateStore.importOptions()
+        XCTAssertNotNil(options[kSecImportExportPassphrase as String])
+        if #available(macOS 15.0, *) {
+            XCTAssertEqual(options[kSecImportToMemoryOnly as String] as? Bool, true)
+        } else {
+            XCTAssertEqual(options.count, 1)    // passphrase only: keychain import
+        }
     }
 
     func test_no_identity_is_not_retired() {

@@ -302,8 +302,21 @@ public final class ATVCertificateStore: @unchecked Sendable {
 
     // MARK: - keychain import
 
+    /// macOS 15+ keeps the imported identity in this process only. The
+    /// keychain ties a key to the app's code signature, so a keychain copy
+    /// made every update and every local build ask for the Mac password
+    /// before the remote could connect. macOS 14 has no public way to use a
+    /// key outside the keychain and keeps the keychain import.
+    static func importOptions() -> [String: Any] {
+        var options: [String: Any] = [kSecImportExportPassphrase as String: passphrase]
+        if #available(macOS 15.0, *) {
+            options[kSecImportToMemoryOnly as String] = true
+        }
+        return options
+    }
+
     private func importIdentity(from p12: Data) throws -> SecIdentity {
-        let options = [kSecImportExportPassphrase as String: Self.passphrase] as CFDictionary
+        let options = Self.importOptions() as CFDictionary
         var items: CFArray?
         let status = SecPKCS12Import(p12 as CFData, options, &items)
         switch status {

@@ -39,6 +39,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- On macOS 15 and later the TV remote's key is loaded from its file in
+  Application Support into memory instead of the login keychain, so updates
+  no longer ask for your Mac password before the remote connects. macOS 14
+  keeps the keychain (#25).
 - While the TV is paired, ← / → move on the TV; seeking a cast moved to
   ⇧← / ⇧→ (#3).
 - Typing on the TV is behind a keyboard button and shows letters on the TV
