@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-08
+
 ### Added
 
 - Apple TV in the app launcher (#7).
@@ -122,5 +124,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Gatekeeper prompts.
 - Session diagnostics log at `~/Library/Logs/Fling.log`.
 
-[unreleased]: https://github.com/tatianathevisionary/fling/compare/v1.0.0...HEAD
+[unreleased]: https://github.com/tatianathevisionary/fling/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/tatianathevisionary/fling/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/tatianathevisionary/fling/releases/tag/v1.0.0
