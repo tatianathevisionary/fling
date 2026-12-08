@@ -271,6 +271,9 @@ struct DeviceFooter: View {
                     .lineLimit(1)
                     .help(dotHelp)
                 Spacer()
+                if let version = state.availableUpdate {
+                    UpdateBadge(state: state, version: version)
+                }
                 if state.devices.count > 1 {
                     Menu(tr("Switch")) {
                         ForEach(state.devices) { device in
@@ -289,6 +292,42 @@ struct DeviceFooter: View {
         .padding(.top, 5)
         .padding(.bottom, 9)
     }
+}
+
+/// A small mark in the footer while a newer release exists. A menu rather
+/// than a button, because updating quits and reopens the app.
+struct UpdateBadge: View {
+    @ObservedObject var state: AppState
+    let version: String
+
+    var body: some View {
+        if state.updating {
+            ProgressView().controlSize(.mini)
+                .help(tr("Updating Fling…"))
+        } else {
+            Menu {
+                Button(tr("Update to Fling \(version)")) { Task { await state.installUpdate() } }
+                Button(tr("What's New")) { NSWorkspace.shared.open(UpdateLinks.changelog) }
+            } label: {
+                Image(systemName: "arrow.down.circle.fill")
+                    .font(.system(size: 12))
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(.white, Color.accentColor)
+            }
+            // The borderless menu style draws its label as a template image,
+            // which drops the accent colour.
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .help(tr("Fling \(version) is available"))
+            .accessibilityLabel(tr("Fling \(version) is available"))
+        }
+    }
+}
+
+enum UpdateLinks {
+    static let changelog = URL(string: "https://github.com/tatianathevisionary/fling/blob/main/CHANGELOG.md")!
 }
 
 /// Shown whenever more than one supported browser is installed, running or

@@ -32,7 +32,11 @@ documented macOS behavior, not a bypass of anything.
   signature too, so it also asks for your Mac password (click **Always
   Allow**). On macOS 15 and later the key is loaded from its file and never
   asks.
-- **No auto-update.** Re-running the one-liner *is* the update mechanism.
+- **No silent auto-update.** Re-running the one-liner *is* the update
+  mechanism. Fling checks `main`'s `Resources/Info.plist` at most once a day
+  (a plain GET, no identifiers; off under **Check for Updates
+  Automatically**) and, when it is newer, shows a ↓ in the panel footer that
+  runs the same installer when the user chooses to.
 - **The clean fix exists**: an Apple Developer Program membership
   (Developer ID + notarization) would give double-clickable downloads,
   stable permission grants, and Sparkle-style updates. Deliberately not
