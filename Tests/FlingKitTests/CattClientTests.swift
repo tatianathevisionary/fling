@@ -31,9 +31,9 @@ final class CattClientTests: XCTestCase {
 
     func test_scan_returns_devices() throws {
         let r = FakeRunner()
-        r.stubbedOutput = "Scanning Chromecasts...\n192.168.1.42 - Living room TV - TCL Smart TV"
+        r.stubbedOutput = "Scanning Chromecasts...\n192.0.2.42 - Living room TV - TCL Smart TV"
         let devices = try client(r).scan()
-        XCTAssertEqual(devices, [DeviceInfo(ip: "192.168.1.42", name: "Living room TV", model: "TCL Smart TV")])
+        XCTAssertEqual(devices, [DeviceInfo(ip: "192.0.2.42", name: "Living room TV", model: "TCL Smart TV")])
         XCTAssertEqual(r.calls[0].args, ["scan"])
     }
 

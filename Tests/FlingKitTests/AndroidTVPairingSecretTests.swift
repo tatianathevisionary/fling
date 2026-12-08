@@ -172,18 +172,18 @@ final class AndroidTVPairedHostsTests: XCTestCase {
     }
 
     func test_records_and_removes_hosts() {
-        store.recordPairedHost("192.168.1.42")
-        store.recordPairedHost("192.168.1.42")   // idempotent
-        store.recordPairedHost("192.168.1.77")
-        XCTAssertEqual(store.pairedHosts(), ["192.168.1.42", "192.168.1.77"])
+        store.recordPairedHost("192.0.2.42")
+        store.recordPairedHost("192.0.2.42")   // idempotent
+        store.recordPairedHost("192.0.2.77")
+        XCTAssertEqual(store.pairedHosts(), ["192.0.2.42", "192.0.2.77"])
 
-        store.removePairedHost("192.168.1.42")
-        XCTAssertEqual(store.pairedHosts(), ["192.168.1.77"])
+        store.removePairedHost("192.0.2.42")
+        XCTAssertEqual(store.pairedHosts(), ["192.0.2.77"])
     }
 
     func test_hosts_persist_across_store_instances() {
-        store.recordPairedHost("192.168.1.42")
+        store.recordPairedHost("192.0.2.42")
         let reopened = ATVCertificateStore(directory: directory)
-        XCTAssertEqual(reopened.pairedHosts(), ["192.168.1.42"])
+        XCTAssertEqual(reopened.pairedHosts(), ["192.0.2.42"])
     }
 }
