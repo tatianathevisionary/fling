@@ -15,8 +15,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // mode; typed search still works through IME text.
         let state = AppState(catt: catt, browsers: BrowserReader(),
                              atv: AndroidTVRemote(enableVoice: true),
-                             prober: TabProber())
+                             prober: TabProber(),
+                             updateFeed: GitHubUpdateFeed(), updateDefaults: .standard,
+                             installedVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String)
         controller = StatusItemController(state: state)
         shortcuts = GlobalShortcuts(state: state)
+        Task { await state.checkForUpdate() }
     }
 }

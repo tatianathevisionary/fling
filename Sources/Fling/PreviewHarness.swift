@@ -42,6 +42,7 @@ enum PreviewHarness {
                      status: CastStatus(title: nil, elapsed: nil, duration: nil,
                                         volume: 64, muted: false))
             $0.applyTVRemote(paired: true, isOn: true, currentApp: nil)
+            $0.applyAvailableUpdate("1.2.0")
         }
         let ambiguous = makeState {
             $0.apply(tab: TabRef(url: "https://www.youtube.com/watch?v=gCcx85zbxz4",
@@ -67,7 +68,7 @@ enum PreviewHarness {
 
         show(HStack(alignment: .top, spacing: 22) {
                 labelled("idle · unpaired", idleUnpaired)
-                labelled("idle · paired", idlePaired)
+                labelled("idle · paired · update", idlePaired)
                 labelled("two browsers", ambiguous)
                 labelled("casting · paired", castingPaired)
              }

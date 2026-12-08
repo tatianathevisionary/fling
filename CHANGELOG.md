@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A small ↓ in the panel's bottom row when a newer Fling is out, with
+  **Update to Fling …** there and in the right-click menu. It runs the
+  installer. Fling checks GitHub at most once a day; **Check for Updates
+  Automatically** in the right-click menu turns that off.
+
 ## [1.1.0] - 2026-12-08
 
 ### Added

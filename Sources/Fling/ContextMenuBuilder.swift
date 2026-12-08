@@ -62,9 +62,20 @@ struct ContextMenuBuilder {
                             enabled: casting) { Task { await state.stopCasting() } })
         menu.addItem(.separator())
 
+        if let version = state.availableUpdate {
+            menu.addItem(action("Update to Fling \(version)", enabled: !state.updating) {
+                Task { await state.installUpdate() }
+            })
+        }
         let login = action("Open at Login") { LoginItem.toggle() }
         login.state = LoginItem.isEnabled ? .on : .off
         menu.addItem(login)
+        let updates = action("Check for Updates Automatically") {
+            state.checksForUpdates.toggle()
+            if state.checksForUpdates { Task { await state.checkForUpdate() } }
+        }
+        updates.state = state.checksForUpdates ? .on : .off
+        menu.addItem(updates)
         if !ShortcutAccess.granted {
             menu.addItem(action("Allow ⌘⇧C in other apps…") { ShortcutAccess.request() })
         }

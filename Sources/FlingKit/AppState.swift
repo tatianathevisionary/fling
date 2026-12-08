@@ -53,6 +53,17 @@ public final class AppState: ObservableObject {
     private var scanned = false
     private var lastScanTry: Date?
     private let deviceMemory: DeviceMemory?
+
+    /// A newer released version, when the update check found one.
+    @Published public private(set) var availableUpdate: String?
+    @Published public private(set) var updating = false
+    private let updateFeed: UpdateFeed?
+    private let updateDefaults: UserDefaults?
+    private let installedVersion: String?
+    private let updateRunner: ProcessRunning
+    private var checkingForUpdate = false
+    private static let checksForUpdatesKey = "checksForUpdates"
+    private static let lastUpdateCheckKey = "lastUpdateCheck"
     /// What the current tab's page is actually playing, from the in-page probe.
     @Published public private(set) var tabMedia: TabMedia?
     /// Browser whose "Allow JavaScript from Apple Events" toggle is off.
@@ -85,7 +96,14 @@ public final class AppState: ObservableObject {
     /// `deviceMemory` keeps the chosen and known TVs across launches; the
     /// default is nil outside the app bundle, so tests never touch the user's.
     public init(catt: CattClient?, browsers: BrowserReader, atv: AndroidTVRemote? = nil,
-                prober: TabProber? = nil, deviceMemory: DeviceMemory? = .standard) {
+                prober: TabProber? = nil, deviceMemory: DeviceMemory? = .standard,
+                updateFeed: UpdateFeed? = nil, updateDefaults: UserDefaults? = nil,
+                installedVersion: String? = nil,
+                updateRunner: ProcessRunning = SystemProcessRunner()) {
+        self.updateFeed = updateFeed
+        self.updateDefaults = updateDefaults
+        self.installedVersion = installedVersion
+        self.updateRunner = updateRunner
         self.catt = catt
         self.browsers = browsers
         self.atv = atv
@@ -99,6 +117,50 @@ public final class AppState: ObservableObject {
             refreshTVPaired()
         }
     }
+
+    // MARK: - updates
+
+    /// On unless turned off in the right-click menu.
+    public var checksForUpdates: Bool {
+        get { updateDefaults?.object(forKey: Self.checksForUpdatesKey) as? Bool ?? true }
+        set {
+            updateDefaults?.set(newValue, forKey: Self.checksForUpdatesKey)
+            if !newValue { availableUpdate = nil }
+            objectWillChange.send()
+        }
+    }
+
+    /// Asks GitHub for the released version at most once per
+    /// `AppUpdate.checkInterval`; a failed check stays silent.
+    public func checkForUpdate(now: Date = Date()) async {
+        guard let updateFeed, let updateDefaults, checksForUpdates, !checkingForUpdate else { return }
+        let last = updateDefaults.object(forKey: Self.lastUpdateCheckKey) as? Date
+        guard AppUpdate.isDue(lastCheck: last, now: now) else { return }
+        checkingForUpdate = true
+        defer { checkingForUpdate = false }
+        guard let remote = try? await updateFeed.latestVersion() else { return }
+        updateDefaults.set(now, forKey: Self.lastUpdateCheckKey)
+        availableUpdate = AppUpdate.newerVersion(remote: remote, installed: installedVersion)
+    }
+
+    /// Runs the installer, which quits this copy and opens the new one; this
+    /// returns only when the installer failed before that.
+    public func installUpdate() async {
+        guard !updating else { return }
+        updating = true
+        defer { updating = false }
+        let runner = updateRunner
+        let result = await Task.detached { try? AppUpdate.runInstaller(runner: runner) }.value
+        if result?.succeeded != true {
+            ATVLog.shared.log("app", "update failed: exit \(result.map { String($0.exitCode) } ?? "not started")")
+            lastError = Self.updateFailed
+        }
+    }
+
+    public static let updateFailed = "Fling couldn't download the update. Check the connection and try again."
+
+    /// Setter for previews and tests.
+    public func applyAvailableUpdate(_ version: String?) { availableUpdate = version }
 
     // MARK: - derived labels
 

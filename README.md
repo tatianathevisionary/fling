@@ -165,6 +165,9 @@ HDMI-CEC.
   scene and cancels the sleep timer. Scenes and the timer are also in the
   menu-bar icon's right-click menu once the TV is paired.
 - **Open at Login** — in the panel and the right-click menu.
+- **Check for Updates Automatically** — in the right-click menu, on by
+  default. While an update is available, a blue ↓ sits in the panel's bottom
+  row.
 
 **More than one TV?** The panel footer shows the active device; a **Switch**
 menu appears when several are on the network. Pairing is per-TV. The dot is
@@ -197,7 +200,10 @@ Every TV-remote session writes a diagnostic log to `~/Library/Logs/Fling.log`
 
 ## Update / uninstall
 
-**Update** — rerun the install one-liner. It replaces the app in place; your
+**Update** — when a newer version is out, a small blue ↓ appears at the right
+of the panel's bottom row. Click it and choose **Update to Fling …**, or use
+the same item in the right-click menu. That runs the install one-liner for
+you; rerunning it yourself works the same. It replaces the app in place; your
 TV pairing survives (on macOS 14, macOS asks once for the keychain, see
 Troubleshooting).
 
@@ -228,8 +234,11 @@ everything.
 
 ## Privacy
 
-No Fling servers, no accounts, no analytics, nothing phones home. Fling
-talks to your TVs on your network; the only other traffic is the panel
+No Fling servers, no accounts, no analytics. Fling talks to your TVs on
+your network. At most once a day it downloads this repo's public
+`Resources/Info.plist` from GitHub to see whether a newer version is out;
+nothing about you or your Mac is sent with it, and **Check for Updates
+Automatically** in the right-click menu turns it off. The only other traffic is the panel
 loading YouTube thumbnails, yt-dlp (inside catt) reaching the video site
 when it extracts a stream, and the Cast wake, which has the TV open
 example.com for a moment. The mic streams to your TV only while the mic

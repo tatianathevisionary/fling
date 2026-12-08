@@ -92,6 +92,7 @@ final class StatusItemController: NSObject {
             popover.show(relativeTo: sender.bounds, of: sender, preferredEdge: .minY)
             popover.contentViewController?.view.window?.makeKey()
             Task { await state.refresh() }
+            Task { await state.checkForUpdate() }    // no-op unless a day has passed
         }
     }
 
