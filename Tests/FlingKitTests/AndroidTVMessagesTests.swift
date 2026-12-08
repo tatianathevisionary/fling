@@ -221,3 +221,16 @@ final class AndroidTVRemoteMessageTests: XCTestCase {
         XCTAssertEqual(ATVKeyCode.voiceAssist, 231)
     }
 }
+
+/// #22: the refusal log lines must say what was rejected in plain words.
+final class AndroidTVRefusalLogTests: XCTestCase {
+    func test_bad_certificate_is_named() {
+        XCTAssertEqual(AndroidTVRemote.refusalReason("-9825: misc. bad certificate"),
+                       "TLS -9825, bad certificate")
+    }
+
+    func test_other_tls_errors_keep_their_detail() {
+        XCTAssertEqual(AndroidTVRemote.refusalReason("-9806: connection closed"),
+                       "TLS: -9806: connection closed")
+    }
+}

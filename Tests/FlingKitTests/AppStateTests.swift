@@ -137,6 +137,25 @@ final class AppStateTests: XCTestCase {
         XCTAssertEqual(state.lastError, TVConnectionText.forgotten)
     }
 
+    /// Re-pairing after a refusal left "The TV has forgotten this Mac" on
+    /// screen until the next button press, though the TV trusted it again.
+    func test_successful_pairing_clears_the_pair_again_notice() {
+        let state = makeState(FakeRunner())
+        state.applyTVRemote(paired: true, isOn: true, currentApp: nil)
+        state.reportATVSessionError(ATVError.tlsHandshakeFailed("-9825"))
+        XCTAssertEqual(state.lastError, TVConnectionText.forgotten)
+        state.tvPairingSucceeded()
+        XCTAssertNil(state.lastError)
+        XCTAssertEqual(state.tvPairing, .idle)
+    }
+
+    func test_successful_pairing_keeps_unrelated_errors() {
+        let state = makeState(FakeRunner())
+        state.lastError = TVConnectionText.timeout
+        state.tvPairingSucceeded()
+        XCTAssertEqual(state.lastError, TVConnectionText.timeout)
+    }
+
     func test_other_session_errors_keep_remote_paired() {
         let state = makeState(FakeRunner())
         state.applyTVRemote(paired: true, isOn: true, currentApp: nil)

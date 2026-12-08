@@ -99,6 +99,15 @@ final class ATVFramedConnection: @unchecked Sendable {
                     ATVLog.shared.log("conn", "\(self.endpoint) \(stage) failed: \(error)")
                     self.resumeStart(.failure(Self.startFailure(error)))
                     self.connection.cancel()
+                case .waiting(let error) where self.startPending:
+                    // Network.framework parks a connection whose handshake
+                    // failed in .waiting and would retry it; without this
+                    // the 15 s timer turns it into "the TV didn't answer".
+                    ATVLog.shared.log("conn", "\(self.endpoint) handshake waiting: \(error)")
+                    if case .tls = error {
+                        self.resumeStart(.failure(Self.startFailure(error)))
+                        self.connection.cancel()
+                    }
                 case .cancelled:
                     self.lock.lock()
                     let timedOut = self.timedOut

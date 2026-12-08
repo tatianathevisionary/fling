@@ -41,6 +41,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- On macOS 15 and later the TV remote's key is loaded from its file in
+  Application Support into memory instead of the login keychain, so updates
+  no longer ask for your Mac password before the remote connects. macOS 14
+  keeps the keychain (#25).
 - While the TV is paired, ← / → move on the TV; seeking a cast moved to
   ⇧← / ⇧→ (#3).
 - Typing on the TV is behind a keyboard button and shows letters on the TV
@@ -55,6 +59,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- When macOS refused Fling its remote key in the keychain, every press waited
+  15 s and the panel said "The TV didn't answer in time". Fling now checks the
+  key before connecting and says macOS didn't let it use the key (#25).
+- A TV stopped trusting this Mac ("pair again") whenever another copy of
+  Fling paired with it, because every install identified itself to the TV
+  with the same certificate name. Each install now gets its own. An existing
+  install switches the next time you pair, and then needs pairing once with
+  each of its TVs (#6).
+- After pairing again, "The TV has forgotten this Mac" stayed in the panel
+  until the next remote button press. It now clears once pairing succeeds or
+  the remote connects (#6).
+- The panel message when a TV rejects this Mac now says the TV no longer
+  trusts it and names another device pairing as Fling as one cause, and the
+  log describes each rejection in plain words instead of raw TLS errors (#22).
 - ⌘⇧C from other apps did nothing unless Fling happened to be allowed under
   Privacy & Security › Accessibility, which macOS requires before it passes
   other apps' keystrokes on. The panel and the right-click menu now offer

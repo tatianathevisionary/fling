@@ -17,8 +17,21 @@ and verified byte-for-byte with golden tests.
 
 Both are TLS with a **self-signed client certificate** as the identity. The
 certificate is generated once (RSA-2048 via `openssl`, stored in
-`~/Library/Application Support/Fling/`, imported into the keychain as
-"Fling Android TV Remote") and is what the TV remembers at pairing time.
+`~/Library/Application Support/Fling/`) and is what the TV remembers at
+pairing time. On macOS 15 and later Fling loads it from that file into memory
+only (`kSecImportToMemoryOnly`), so the keychain is not involved and an update
+or a local build needs no keychain approval. macOS 14 has no public API for
+that, so there it is imported into the login keychain as "Fling Android TV
+Remote", and every new code signature has to be allowed to use it. Before
+connecting, Fling signs a few bytes with the key, so a refused key is
+reported as such instead of stalling the TLS handshake.
+
+The TV keeps one pairing per certificate subject, so each install's subject
+is `CN=Fling` plus a random 8-character suffix (for example
+`CN=Fling 1A2B3C4D`). Installs made before that all used plain `CN=Fling`, so
+any other Fling pairing with the TV replaced this Mac's pairing. An identity
+with that shared subject is replaced the next time the user starts a pairing;
+every paired-TV mark goes with it, since no TV trusts the new certificate yet.
 
 ## Pairing (port 6467)
 
